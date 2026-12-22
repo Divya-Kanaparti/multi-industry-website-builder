@@ -1,10 +1,23 @@
-"""
-Public Site Router (app/routers/public_site.py)
-Owner: Member 3 (Backend & APIs)
 
-Routes (prefix `/api/public`, PUBLIC — NO authentication required):
-- `GET /api/public/site/{slug}` -> fetch published business data, selected tier & industry theme
-  ONLY when payment_status is `paid` and `is_published` is True.
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
 
-TODO: Wire `APIRouter(prefix="/api/public", tags=["Public Site"])` to `public_site_service`.
-"""
+from app.core.database import get_db
+from app.services.public_site_service import get_public_site
+
+
+router = APIRouter(
+    prefix="/api/public",
+    tags=["Public Site"]
+)
+
+
+@router.get("/site/{slug}")
+def get_public_website(
+    slug: str,
+    db: Session = Depends(get_db)
+):
+    return get_public_site(
+        db=db,
+        slug=slug
+    )

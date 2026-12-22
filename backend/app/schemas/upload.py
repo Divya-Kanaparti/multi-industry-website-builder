@@ -1,8 +1,10 @@
-"""
-Upload Response Schema (app/schemas/upload.py)
-Owner: Member 3 (Backend & APIs)
+from pydantic import BaseModel, HttpUrl
 
-TODO: Define Pydantic v2 schemas:
-1. `SingleUploadResponse`: `url: str`, `public_id: str | None = None`
-2. `MultiUploadResponse`: `urls: list[str]`
-"""
+
+class SingleUploadResponse(BaseModel):
+    url: HttpUrl
+    public_id: str | None = None
+
+
+class MultiUploadResponse(BaseModel):
+    urls: list[HttpUrl]

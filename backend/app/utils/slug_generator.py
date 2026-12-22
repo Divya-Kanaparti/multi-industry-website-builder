@@ -1,16 +1,21 @@
-"""
-Collision-Free URL Slug Generator (app/utils/slug_generator.py)
-Owner: Member 3 (Backend & APIs)
+import re
+import uuid
 
-TODO: What to implement in this file:
-1. `slugify_company_name(company_name: str) -> str`:
-   - Lowercase, replace non-alphanumeric runs with `-`, strip leading/trailing `-`.
-   - Fallback to `"business"` if empty.
-   - Example: "Apex Hospital" -> "apex-hospital".
-2. `generate_unique_slug(db: Session, company_name: str, exclude_website_id: int | None = None) -> str`:
-   - Query `BusinessProfile` in MySQL to check if `candidate` slug already exists
-     (ignoring `exclude_website_id` if provided).
-   - Handle duplicate company names safely (Page 4 edge case):
-     1st "Apex Hospital" -> `"apex-hospital"`
-     2nd "Apex Hospital" -> `"apex-hospital-2"`, then `"-3"`, etc.
-"""
+
+def generate_slug(name: str) -> str:
+    """
+    Generate a URL-friendly unique slug from a business name.
+    """
+
+    slug = name.lower().strip()
+
+    # Replace spaces and special characters with hyphens
+    slug = re.sub(r"[^a-z0-9]+", "-", slug)
+
+    # Remove leading and trailing hyphens
+    slug = slug.strip("-")
+
+    # Add a unique suffix
+    unique_id = uuid.uuid4().hex[:6]
+
+    return f"{slug}-{unique_id}"
