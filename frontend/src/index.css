@@ -1,0 +1,16 @@
+/**
+ * Global Plain CSS & Dynamic Industry CSS Variables (src/index.css)
+ * Owner: Member 1 (Platform Frontend) & Member 2 (Templates & Theming)
+ *
+ * TODO: What to implement in this file (Plain CSS — no Tailwind required):
+ * 1. Base reset (`*, *::before, *::after { box-sizing: border-box; }`), body typography, and container rules.
+ * 2. CSS custom properties for dynamic industry theming across all 4 fixed templates:
+ *    - `--theme-primary`
+ *    - `--theme-secondary`
+ *    - `--theme-accent`
+ *    - `--theme-font`
+ * 3. Reusable plain CSS classes for:
+ *    - Navbar, buttons, form inputs, validation error text, cards, and modals
+ *    - Responsive grids & media queries (`@media (max-width: 768px)`) for mobile & desktop
+ *    - Smooth `@keyframes` animations (fade-in, hover-lift, hero gradient) for the Premium (₹3,999) template
+ */
