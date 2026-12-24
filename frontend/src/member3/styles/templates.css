@@ -1,0 +1,62 @@
+/* Scoped website container styling — never leaks to builder dashboard */
+.site-root {
+  font-family: var(--site-body-font, 'Inter', system-ui, sans-serif);
+  color: var(--site-text, #0f172a);
+  background-color: var(--site-background, #ffffff);
+  overflow-x: clip;
+  line-height: 1.6;
+}
+
+.site-root h1,
+.site-root h2,
+.site-root h3,
+.site-root h4,
+.site-root .site-heading {
+  font-family: var(--site-heading-font, 'Manrope', system-ui, sans-serif);
+}
+
+.site-root a:focus-visible,
+.site-root button:focus-visible {
+  outline: 2px solid var(--site-accent, #0891b2);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-root *,
+  .site-root *::before,
+  .site-root *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.site-root { overflow-wrap: anywhere; }
+.site-root section[id] { scroll-margin-top: 5rem; }
+.site-root #top h1 {
+  /* Prefer spaces. Only split a word when it cannot fit on its own line. */
+  overflow-wrap: break-word;
+  word-break: normal;
+  text-wrap: wrap;
+  font-size: clamp(1.75rem, 8vw, 3rem);
+}
+[data-industry="restaurant"] .site-root #top h1 { font-style: italic; }
+[data-template-tier="premium"] .site-root #top h1 {
+  font-size: clamp(1.75rem, 8.5vw, 4.25rem);
+  line-height: 1.06;
+}
+
+[data-template-tier="premium"] .site-root #top h1 { max-width: 12em; }
+[data-template-tier="premium"][data-industry="hospital"] .site-root #top h1 {
+  max-width: 11em;
+  font-size: clamp(1.625rem, 8.1vw, 3.875rem);
+}
+[data-industry="real-estate"] .site-root :is(#top h1, header .site-heading) {
+  font-weight: 400;
+  letter-spacing: -0.015em;
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .site-root #top h1 { font-size: clamp(2rem, 6vw, 3rem); }
+}
+@media (max-width: 920px) { .site-root #top { --hero-end-opacity: 0.56; } }
