@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" fill="none">
+  <defs>
+    <linearGradient id="hbg" x1="0" y1="0" x2="1440" y2="860" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C2D48"/><stop offset="0.55" stop-color="#0369A1"/><stop offset="1" stop-color="#0F766E"/>
+    </linearGradient>
+    <radialGradient id="hglow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1060 300) rotate(90) scale(420 520)">
+      <stop stop-color="#38BDF8" stop-opacity="0.35"/><stop offset="1" stop-color="#0369A1" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1440" height="860" fill="url(#hbg)"/>
+  <rect width="1440" height="860" fill="url(#hglow)"/>
+  <g opacity="0.14" stroke="#E0F2FE" stroke-width="1.5">
+    <path d="M0 180h1440M0 360h1440M0 540h1440M0 720h1440"/>
+    <path d="M240 0v860M480 0v860M720 0v860M960 0v860M1200 0v860"/>
+  </g>
+  <g transform="translate(860 150)">
+    <rect x="0" y="60" width="440" height="520" rx="24" fill="#FFFFFF" fill-opacity="0.1" stroke="#BAE6FD" stroke-opacity="0.35"/>
+    <rect x="36" y="100" width="368" height="210" rx="16" fill="#0F172A" fill-opacity="0.35"/>
+    <path d="M60 225h65l28-55 34 95 28-60 24 20h135" stroke="#38BDF8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="330" cy="145" r="22" fill="#0F766E" fill-opacity="0.7"/>
+    <path d="M330 135v20M320 145h20" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+    <rect x="36" y="340" width="172" height="190" rx="16" fill="#FFFFFF" fill-opacity="0.12"/>
+    <rect x="232" y="340" width="172" height="190" rx="16" fill="#FFFFFF" fill-opacity="0.12"/>
+    <circle cx="122" cy="405" r="28" fill="#BAE6FD" fill-opacity="0.35"/>
+    <path d="M80 468h84M96 492h52" stroke="#E0F2FE" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+    <circle cx="318" cy="405" r="28" fill="#5EEAD4" fill-opacity="0.35"/>
+    <path d="M276 468h84M292 492h52" stroke="#CCFBF1" stroke-width="4" stroke-linecap="round" opacity="0.6"/>
+  </g>
+</svg>

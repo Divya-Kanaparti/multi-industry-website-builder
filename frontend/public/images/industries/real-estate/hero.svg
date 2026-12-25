@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 860" fill="none">
+  <defs>
+    <linearGradient id="ebg" x1="0" y1="0" x2="1440" y2="860" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/><stop offset="0.6" stop-color="#1E293B"/><stop offset="1" stop-color="#0F172A"/>
+    </linearGradient>
+  </defs>
+  <rect width="1440" height="860" fill="url(#ebg)"/>
+  <g transform="translate(820 120)">
+    <rect x="60" y="120" width="210" height="520" fill="#1E293B" stroke="#B38B36" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="290" y="40" width="230" height="600" fill="#0F172A" stroke="#B38B36" stroke-opacity="0.75" stroke-width="2"/>
+    <g fill="#B38B36" fill-opacity="0.28">
+      <rect x="92" y="160" width="60" height="80"/><rect x="176" y="160" width="60" height="80"/>
+      <rect x="92" y="270" width="60" height="80"/><rect x="176" y="270" width="60" height="80"/>
+      <rect x="92" y="380" width="60" height="80"/><rect x="176" y="380" width="60" height="80"/>
+      <rect x="325" y="90" width="70" height="90"/><rect x="418" y="90" width="70" height="90"/>
+      <rect x="325" y="210" width="70" height="90"/><rect x="418" y="210" width="70" height="90"/>
+      <rect x="325" y="330" width="70" height="90"/><rect x="418" y="330" width="70" height="90"/>
+    </g>
+    <path d="M0 640h580" stroke="#B38B36" stroke-width="3"/>
+  </g>
+</svg>
