@@ -1,14 +1,29 @@
-"""
-Application Settings (app/core/config.py)
-Owner: Member 4 (Database & Deployment)
+"""Environment-based application settings."""
+from pathlib import Path
 
-TODO: What to implement in this file:
-1. Use `pydantic_settings.BaseSettings` (with `model_config = SettingsConfigDict(env_file=".env")`)
-   to load and validate environment variables:
-   - `APP_ENV`, `PORT`, `CLIENT_URL`
-   - `DATABASE_URL` (MySQL connection URI: `mysql+pymysql://...`)
-   - `JWT_SECRET`, `JWT_ALGORITHM` ("HS256"), `JWT_EXPIRE_MINUTES`
-   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
-   - `PAYMENT_MODE` ("mock")
-2. Export singleton `settings = Settings()`.
-"""
+from pydantic import Field
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[2] / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+
+    APP_ENV: str = "development"
+    PORT: int = 8000
+    CLIENT_URL: str = "http://localhost:5173"
+    DATABASE_URL: str = Field(min_length=1, repr=False)
+    JWT_SECRET: str | None = Field(default=None, repr=False)
+    JWT_ALGORITHM: str = "HS256"
+    JWT_EXPIRE_MINUTES: int = 60
+    CLOUDINARY_CLOUD_NAME: str | None = None
+    CLOUDINARY_API_KEY: str | None = Field(default=None, repr=False)
+    CLOUDINARY_API_SECRET: str | None = Field(default=None, repr=False)
+    PAYMENT_MODE: str = "mock"
+
+
+settings = Settings()
