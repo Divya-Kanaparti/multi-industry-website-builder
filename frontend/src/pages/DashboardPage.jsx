@@ -21,8 +21,8 @@
 //   UserCheck,
 //   Layers,
 // } from 'lucide-react';
-// import { websiteApi } from '../api/endpoints';
-// import { getIndustryTheme, getTemplateTier } from '../data/industries';
+// import { websiteApi, publicApi } from '../api/endpoints';
+// import { getIndustryTheme } from '../data/industries';
 // import { useAuth } from '../context/AuthContext';
 // import { useToast } from '../components/Toast';
 
@@ -39,9 +39,55 @@
 //   const loadWebsites = useCallback(async () => {
 //     setLoading(true);
 //     setError('');
+
 //     try {
 //       const data = await websiteApi.list();
-//       setWebsites(Array.isArray(data) ? data : data?.websites || []);
+
+//       const updatedWebsites = await Promise.all(
+//         data.map(async (site) => {
+//           if (!site.slug) {
+//             return {
+//               ...site,
+//               isPublished: false,
+//               selectedTemplateId: null,
+//               selectedTemplate: null,
+//             };
+//           }
+
+//           try {
+//             const publicSite = await publicApi.getSiteBySlug(site.slug);
+//             const published = publicSite.published === true;
+
+//             return {
+//               ...site,
+//               isPublished: published,
+//               selectedTemplateId: published
+//                 ? publicSite.template?.id
+//                 : null,
+//               selectedTemplate: published && publicSite.template
+//                 ? {
+//                     id: publicSite.template.id,
+//                     tierName: publicSite.template.tier_name,
+//                     price: Number(publicSite.template.price),
+//                   }
+//                 : null,
+//             };
+//           } catch (err) {
+//             if (err.status === 404) {
+//               return {
+//                 ...site,
+//                 isPublished: false,
+//                 selectedTemplateId: null,
+//                 selectedTemplate: null,
+//               };
+//             }
+
+//             throw err;
+//           }
+//         })
+//       );
+
+//       setWebsites(updatedWebsites);
 //     } catch (err) {
 //       setError(err.message || 'Failed to load your websites.');
 //     } finally {
@@ -361,7 +407,7 @@
 //           <div className="grid-2" style={{ marginBottom: 28 }}>
 //             {filteredWebsites.map((site) => {
 //               const theme = getIndustryTheme(site.industry);
-//               const tier = site.selectedTemplateId ? getTemplateTier(site.selectedTemplateId) : null;
+//               const tier = site.selectedTemplate || null;
 //               const publicPath = site.slug ? `/site/${site.slug}` : null;
 //               const servicesCount = (site.services || []).filter((s) => s.title?.trim()).length;
 //               const projectsCount = (site.portfolio || []).filter((p) => p.title?.trim()).length;
@@ -580,7 +626,7 @@
 // }
 
 
-import { useEffect, useState, useCallback, useMemo } from 'react';
+import { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Plus,
@@ -602,6 +648,7 @@ import {
   MapPin,
   UserCheck,
   Layers,
+  Trash2,
 } from 'lucide-react';
 import { websiteApi, publicApi } from '../api/endpoints';
 import { getIndustryTheme } from '../data/industries';
@@ -617,6 +664,8 @@ export default function DashboardPage() {
   const [copiedId, setCopiedId] = useState(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [deletingId, setDeletingId] = useState(null);
+  const deleteLock = useRef(false);
 
   const loadWebsites = useCallback(async () => {
     setLoading(true);
@@ -690,6 +739,40 @@ export default function DashboardPage() {
       setTimeout(() => setCopiedId(null), 2000);
     } catch {
       showToast('Could not copy automatically. Please copy from the link.', 'error');
+    }
+  };
+
+  const handleDeleteWebsite = async (site) => {
+    if (deleteLock.current) return;
+
+    const confirmed = window.confirm(
+      'Permanently delete "' + site.companyName + '"? ' +
+      'Its saved website data and associated payment history may be deleted. Any published link will stop working. ' +
+      'This action cannot be undone.'
+    );
+
+    if (!confirmed) return;
+
+    deleteLock.current = true;
+    setDeletingId(site.id);
+
+    try {
+      await websiteApi.delete(site.id);
+
+      setWebsites((previous) =>
+        previous.filter((item) => item.id !== site.id)
+      );
+
+      showToast('Website deleted successfully.', 'success');
+      await loadWebsites();
+    } catch (err) {
+      showToast(
+        err.message || 'Could not delete website. Please refresh and try again.',
+        'error'
+      );
+    } finally {
+      deleteLock.current = false;
+      setDeletingId(null);
     }
   };
 
@@ -777,7 +860,7 @@ export default function DashboardPage() {
                 type="button"
                 className="btn btn-sm"
                 onClick={loadWebsites}
-                disabled={loading}
+                disabled={loading || deletingId !== null}
                 style={{
                   background: 'rgba(255,255,255,0.12)',
                   color: '#fff',
@@ -1150,6 +1233,22 @@ export default function DashboardPage() {
                           View Live Site
                         </Link>
                       )}
+
+                      <button
+                        type="button"
+                        className="btn btn-danger-outline btn-sm"
+                        disabled={deletingId !== null}
+                        aria-label={`Delete ${site.companyName}`}
+                        onClick={() => handleDeleteWebsite(site)}
+                        style={{ color: 'var(--danger)', borderColor: '#fecaca' }}
+                      >
+                        {deletingId === site.id ? (
+                          <span className="spinner spinner-dark" />
+                        ) : (
+                          <Trash2 size={15} />
+                        )}
+                        {deletingId === site.id ? 'Deleting...' : 'Delete'}
+                      </button>
                     </div>
                   </div>
                 </div>

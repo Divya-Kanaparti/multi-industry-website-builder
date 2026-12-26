@@ -1,10 +1,103 @@
-import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+// import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+// import Navbar from './components/Navbar';
+// import Footer from './components/Footer';
+// import ProtectedRoute from './components/ProtectedRoute';
+// import LandingPage from './pages/LandingPage';
+// import LoginPage from './pages/LoginPage';
+// import RegisterPage from './pages/RegisterPage';
+// import DashboardPage from './pages/DashboardPage';
+// import WebsiteFormPage from './pages/WebsiteFormPage';
+// import TemplatesPage from './pages/TemplatesPage';
+// import CheckoutPage from './pages/CheckoutPage';
+// import ConfirmationPage from './pages/ConfirmationPage';
+// import PublicSitePage from './pages/PublicSitePage';
+
+// export default function App() {
+//   const location = useLocation();
+//   const isPublicSite = location.pathname.startsWith('/site/');
+
+//   return (
+//     <>
+//       {!isPublicSite && <Navbar />}
+//       <Routes>
+//         <Route path="/" element={<LandingPage />} />
+//         <Route path="/login" element={<LoginPage />} />
+//         <Route path="/register" element={<RegisterPage />} />
+
+//         <Route
+//           path="/dashboard"
+//           element={
+//             <ProtectedRoute>
+//               <DashboardPage />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/websites/new"
+//           element={
+//             <ProtectedRoute>
+//               <WebsiteFormPage />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/websites/:id/edit"
+//           element={
+//             <ProtectedRoute>
+//               <WebsiteFormPage />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/websites/:id/templates"
+//           element={
+//             <ProtectedRoute>
+//               <TemplatesPage />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/websites/:id/checkout"
+//           element={
+//             <ProtectedRoute>
+//               <CheckoutPage />
+//             </ProtectedRoute>
+//           }
+//         />
+//         <Route
+//           path="/websites/:id/confirmation"
+//           element={
+//             <ProtectedRoute>
+//               <ConfirmationPage />
+//             </ProtectedRoute>
+//           }
+//         />
+
+//         <Route path="/site/:slug" element={<PublicSitePage />} />
+//         <Route path="*" element={<Navigate to="/" replace />} />
+//       </Routes>
+//       {!isPublicSite && <Footer />}
+//     </>
+//   );
+// }
+
+
+import {
+  Routes,
+  Route,
+  useLocation,
+  Navigate,
+} from 'react-router-dom';
+
 import Navbar from './components/Navbar';
 import Footer from './components/Footer';
 import ProtectedRoute from './components/ProtectedRoute';
+
 import LandingPage from './pages/LandingPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
+import ForgotPasswordPage from './pages/ForgotPasswordPage';
+
 import DashboardPage from './pages/DashboardPage';
 import WebsiteFormPage from './pages/WebsiteFormPage';
 import TemplatesPage from './pages/TemplatesPage';
@@ -12,18 +105,41 @@ import CheckoutPage from './pages/CheckoutPage';
 import ConfirmationPage from './pages/ConfirmationPage';
 import PublicSitePage from './pages/PublicSitePage';
 
+
 export default function App() {
   const location = useLocation();
+
   const isPublicSite = location.pathname.startsWith('/site/');
 
   return (
     <>
       {!isPublicSite && <Navbar />}
-      <Routes>
-        <Route path="/" element={<LandingPage />} />
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/register" element={<RegisterPage />} />
 
+      <Routes>
+
+        {/* Public authentication routes */}
+        <Route
+          path="/"
+          element={<LandingPage />}
+        />
+
+        <Route
+          path="/login"
+          element={<LoginPage />}
+        />
+
+        <Route
+          path="/register"
+          element={<RegisterPage />}
+        />
+
+        <Route
+          path="/forgot-password"
+          element={<ForgotPasswordPage />}
+        />
+
+
+        {/* Protected dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -32,6 +148,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+
+        {/* Create website */}
         <Route
           path="/websites/new"
           element={
@@ -40,6 +159,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+
+        {/* Edit website */}
         <Route
           path="/websites/:id/edit"
           element={
@@ -48,6 +170,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+
+        {/* Template selection */}
         <Route
           path="/websites/:id/templates"
           element={
@@ -56,6 +181,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+
+        {/* Payment checkout */}
         <Route
           path="/websites/:id/checkout"
           element={
@@ -64,6 +192,9 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+
+
+        {/* Payment confirmation */}
         <Route
           path="/websites/:id/confirmation"
           element={
@@ -73,9 +204,22 @@ export default function App() {
           }
         />
 
-        <Route path="/site/:slug" element={<PublicSitePage />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+
+        {/* Published public website */}
+        <Route
+          path="/site/:slug"
+          element={<PublicSitePage />}
+        />
+
+
+        {/* Fallback route */}
+        <Route
+          path="*"
+          element={<Navigate to="/" replace />}
+        />
+
       </Routes>
+
       {!isPublicSite && <Footer />}
     </>
   );
