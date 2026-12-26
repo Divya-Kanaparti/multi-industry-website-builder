@@ -1,9 +1,20 @@
-/**
- * Public Site Service (src/services/publicSiteService.js)
- * Owner: Member 2 (Templates & Theming)
- *
- * TODO: What to implement in this file:
- * 1. `getPublishedSite(slug)` -> `GET /api/public/site/:slug` (unauthenticated call).
- * 2. Handle 404/403 gracefully so `PublicSitePage` displays a clean "Site Not Published" state
- *    when someone visits an unpaid or invalid slug.
- */
+import api from './api';
+import { demoFallback, isBackendUnavailable } from './demoFallback';
+
+export const publicSiteService = {
+  async getPublishedSite(slug) {
+    try {
+      const { data } = await api.get(`/public/site/${encodeURIComponent(slug)}`);
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.getPublishedSite(slug);
+      }
+      const status = error.response?.status;
+      if (status === 404 || status === 403) {
+        return { published: false };
+      }
+      throw error;
+    }
+  },
+};

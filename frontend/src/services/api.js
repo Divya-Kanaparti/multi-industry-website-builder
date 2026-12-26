@@ -1,9 +1,43 @@
-/**
- * Base API Client (src/services/api.js)
- * Owner: Member 1 (Platform Frontend) & Member 4 (Database & Deployment)
- *
- * TODO: What to implement in this file:
- * 1. Create an `axios` instance with `baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api"`.
- * 2. Request interceptor: Automatically attach `Authorization: Bearer <token>` from `localStorage` (if present).
- * 3. Response interceptor: Handle 401 Unauthorized (clear expired token / redirect to `/login` when on protected pages).
- */
+import axios from 'axios';
+
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
+
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+});
+
+api.interceptors.request.use(
+  (config) => {
+    const token = localStorage.getItem('token');
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+  },
+  (error) => Promise.reject(error)
+);
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401) {
+      const isPublicRoute =
+        window.location.pathname.startsWith('/site/') ||
+        window.location.pathname === '/login' ||
+        window.location.pathname === '/register' ||
+        window.location.pathname === '/';
+
+      localStorage.removeItem('token');
+      if (!isPublicRoute) {
+        window.location.href = '/login';
+      }
+    }
+    return Promise.reject(error);
+  }
+);
+
+export default api;

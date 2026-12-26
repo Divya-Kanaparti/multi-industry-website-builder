@@ -1,11 +1,71 @@
-/**
- * Website, Upload & Theme API Service (src/services/websiteService.js)
- * Owner: Member 1 (Platform Frontend) & Member 2 (Templates & Theming)
- *
- * TODO: What to implement in this file:
- * 1. `createWebsite(payload)`        -> `POST /api/website`
- * 2. `getMyWebsites()`               -> `GET /api/website/my`
- * 3. `updateWebsite(id, payload)`    -> `PUT /api/website/:id` (used for Step 6 post-publish Edit Details)
- * 4. `uploadImage(formData)`         -> `POST /api/upload` (multipart/form-data for logo, founder photo, gallery)
- * 5. `getThemeByIndustry(industry)`  -> `GET /api/themes/:industry` (returns theme + 4 fixed tiers)
- */
+import api from './api';
+import { demoFallback, isBackendUnavailable } from './demoFallback';
+
+export const websiteService = {
+  async createWebsite(payload) {
+    try {
+      const { data } = await api.post('/website', payload);
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.createWebsite(payload);
+      }
+      throw error;
+    }
+  },
+
+  async getMyWebsites() {
+    try {
+      const { data } = await api.get('/website/my');
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.getMyWebsites();
+      }
+      throw error;
+    }
+  },
+
+  async updateWebsite(id, payload) {
+    try {
+      const { data } = await api.put(`/website/${id}`, payload);
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.updateWebsite(id, payload);
+      }
+      throw error;
+    }
+  },
+
+  async deleteWebsite(id) {
+    try {
+      const { data } = await api.delete(`/website/${id}`);
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.deleteWebsite(id);
+      }
+      throw error;
+    }
+  },
+
+  async uploadImage(formData) {
+    try {
+      const { data } = await api.post('/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      return data;
+    } catch (error) {
+      if (isBackendUnavailable(error)) {
+        return demoFallback.uploadImage(formData);
+      }
+      throw error;
+    }
+  },
+
+  async getThemeByIndustry(industry) {
+    const { data } = await api.get(`/themes/${encodeURIComponent(industry)}`);
+    return data;
+  },
+};
