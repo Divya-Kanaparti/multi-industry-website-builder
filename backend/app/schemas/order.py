@@ -2,7 +2,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, ConfigDict
 
 from app.schemas.website import BusinessProfileOut
 from app.schemas.theme import TemplateOut, IndustryThemeOut
@@ -10,8 +10,8 @@ from app.schemas.theme import TemplateOut, IndustryThemeOut
 
 # 1. Checkout request schema
 class CheckoutRequest(BaseModel):
-    website_id: int
-    template_id: int
+    website_id: int = Field(gt=0)
+    template_id: int = Field(gt=0)
     payment_method: str = "mock_sandbox"
 
 
@@ -25,6 +25,7 @@ class OrderPaymentOut(BaseModel):
     transaction_ref: str | None = None
     created_at: datetime
 
+    model_config = ConfigDict(from_attributes=True)
 
 # 3. Checkout response schema
 class CheckoutResponse(BaseModel):

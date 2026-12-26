@@ -1,12 +1,13 @@
 
 from pydantic import BaseModel, ConfigDict
+from typing import Any
 
 
 # 1. Template response schema
 class TemplateOut(BaseModel):
     id: int
     tier_name: str
-    price: float
+    price: int
     included_features: list[str]
 
     model_config = ConfigDict(from_attributes=True)
@@ -22,7 +23,7 @@ class IndustryThemeOut(BaseModel):
     accent_color: str
     banner_image_url: str | None = None
     font_style: str
-    icon_set: str
+    icon_set: dict[str, Any]
 
     model_config = ConfigDict(from_attributes=True)
 

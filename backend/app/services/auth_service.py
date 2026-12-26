@@ -9,7 +9,7 @@ from app.core.security import (
     verify_password,
     create_access_token
 )
-
+from sqlalchemy.exc import IntegrityError
 
 
 def register_user(
@@ -40,6 +40,13 @@ def register_user(
         db.add(new_user)
         db.commit()
         db.refresh(new_user)
+
+    except IntegrityError:
+        db.rollback()
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Email already registered"
+        )
 
     except Exception:
         db.rollback()

@@ -27,7 +27,10 @@ def normalize_google_map_embed_url(
     if (
         parsed_url.scheme == "https"
         and parsed_url.hostname in allowed_hosts
-        and "/maps/embed" in parsed_url.path
+        and parsed_url.port in (None, 443)
+        and parsed_url.username is None
+        and parsed_url.password is None
+        and parsed_url.path.startswith("/maps/embed")
     ):
         return cleaned_input
 

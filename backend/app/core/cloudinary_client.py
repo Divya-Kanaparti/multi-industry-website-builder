@@ -6,6 +6,8 @@ from fastapi import UploadFile, HTTPException, status
 from starlette.concurrency import run_in_threadpool
 
 from app.core.config import settings
+from io import BytesIO
+from PIL import Image, UnidentifiedImageError
 
 
 # Configure Cloudinary
@@ -44,38 +46,37 @@ async def upload_image_to_cloudinary(
             detail="Only PNG, JPEG and WEBP images are allowed."
         )
 
-    # Read file contents
-    file_bytes = await file.read()
-
-    # Validate file size
-    if len(file_bytes) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Image size must not exceed 5 MB."
-        )
+    # Read only up to 5 MB + 1 byte
+    file_bytes = await file.read(MAX_FILE_SIZE + 1)
 
     if not file_bytes:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
+            status_code=400,
             detail="Uploaded file is empty."
         )
 
-    try:
-        # Upload in a separate thread to avoid blocking the event loop
-        result = await run_in_threadpool(
-            cloudinary.uploader.upload,
-            file_bytes,
-            folder=folder,
-            resource_type="image"
+    if len(file_bytes) > MAX_FILE_SIZE:
+        raise HTTPException(
+            status_code=400,
+            detail="Image size must not exceed 5 MB."
         )
 
-        return result["secure_url"]
+    # Validate actual image content
+    try:
+        with Image.open(BytesIO(file_bytes)) as image:
+            if image.format not in {"PNG", "JPEG", "WEBP"}:
+                raise HTTPException(
+                    status_code=400,
+                    detail="Only PNG, JPEG and WEBP images are allowed."
+                )
 
-    except Exception as exc:
+            image.verify()
+
+    except (UnidentifiedImageError, OSError, ValueError):
         raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail="Image upload failed."
-        ) from exc
+            status_code=400,
+            detail="Invalid or corrupted image file."
+        )
 
     finally:
         await file.close()

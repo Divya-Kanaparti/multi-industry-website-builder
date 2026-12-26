@@ -1,5 +1,5 @@
 
-from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator
+from pydantic import BaseModel, EmailStr, Field, ConfigDict, field_validator, model_validator
 
 
 # 1. Service schema
@@ -7,6 +7,7 @@ class ServiceItem(BaseModel):
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)
 
+    model_config = ConfigDict(from_attributes=True)
 
 # 2. Portfolio schema
 class PortfolioItem(BaseModel):
@@ -15,12 +16,14 @@ class PortfolioItem(BaseModel):
     image_url: str | None = None
     project_link: str | None = None
 
+    model_config = ConfigDict(from_attributes=True)
 
 # 3. Gallery schema
 class GalleryImageItem(BaseModel):
     image_url: str
     caption: str | None = None
 
+    model_config = ConfigDict(from_attributes=True)
 
 # 4. Review schema
 class ReviewItem(BaseModel):
@@ -29,6 +32,7 @@ class ReviewItem(BaseModel):
     rating: int = Field(ge=1, le=5)
     comment: str = Field(min_length=1)
 
+    model_config = ConfigDict(from_attributes=True)
 
 # 5. Contact details schema
 class ContactDetails(BaseModel):
@@ -75,9 +79,9 @@ class ContactDetails(BaseModel):
 # 6. Business profile creation schema
 class BusinessProfileCreate(BaseModel):
     company_name: str = Field(min_length=1)
-    tagline: str | None = None
+    tagline: str = Field(min_length=1)
     industry: str = Field(min_length=1)
-    about_company: str | None = None
+    about_company: str = Field(min_length=1)
 
     logo_url: str | None = None
     founder_photo_url: str | None = None
@@ -91,16 +95,16 @@ class BusinessProfileCreate(BaseModel):
 
     services: list[ServiceItem] = Field(default_factory=list)
     portfolio: list[PortfolioItem] = Field(default_factory=list)
-    gallery_urls: list[str] = Field(default_factory=list)
+    gallery_images: list[GalleryImageItem] = Field(default_factory=list)
     reviews: list[ReviewItem] = Field(default_factory=list)
 
 
 # 7. Business profile update schema
 class BusinessProfileUpdate(BaseModel):
     company_name: str | None = Field(default=None, min_length=1)
-    tagline: str | None = None
+    tagline: str | None = Field(default=None, min_length=1)
     industry: str | None = Field(default=None, min_length=1)
-    about_company: str | None = None
+    about_company: str | None = Field(default=None, min_length=1)
 
     logo_url: str | None = None
     founder_photo_url: str | None = None
@@ -114,15 +118,32 @@ class BusinessProfileUpdate(BaseModel):
 
     services: list[ServiceItem] | None = None
     portfolio: list[PortfolioItem] | None = None
-    gallery_urls: list[str] | None = None
+    gallery_images: list[GalleryImageItem] | None = None
     reviews: list[ReviewItem] | None = None
 
+    @model_validator(mode="after")
+    def validate_non_nullable_fields(self):
+        required_fields = {
+            "company_name",
+            "tagline",
+            "industry",
+            "about_company",
+            "contact_details",
+            "total_projects",
+            "total_clients"
+        }
+
+        for field in required_fields:
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} cannot be null")
+
+        return self
 
 # 8. Business profile response schema
 # Additional fields must match Member 4's database model.
 class BusinessProfileOut(BusinessProfileCreate):
     id: int
     user_id: int
-    slug: str
+    slug: str | None = None
 
     model_config = ConfigDict(from_attributes=True)
