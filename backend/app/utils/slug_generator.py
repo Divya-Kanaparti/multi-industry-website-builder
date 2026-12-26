@@ -1,16 +1,46 @@
-"""
-Collision-Free URL Slug Generator (app/utils/slug_generator.py)
-Owner: Member 3 (Backend & APIs)
 
-TODO: What to implement in this file:
-1. `slugify_company_name(company_name: str) -> str`:
-   - Lowercase, replace non-alphanumeric runs with `-`, strip leading/trailing `-`.
-   - Fallback to `"business"` if empty.
-   - Example: "Apex Hospital" -> "apex-hospital".
-2. `generate_unique_slug(db: Session, company_name: str, exclude_website_id: int | None = None) -> str`:
-   - Query `BusinessProfile` in MySQL to check if `candidate` slug already exists
-     (ignoring `exclude_website_id` if provided).
-   - Handle duplicate company names safely (Page 4 edge case):
-     1st "Apex Hospital" -> `"apex-hospital"`
-     2nd "Apex Hospital" -> `"apex-hospital-2"`, then `"-3"`, etc.
-"""
+import re
+import uuid
+
+from sqlalchemy.orm import Session
+
+from app.models.business_profile import BusinessProfile
+
+
+def generate_slug(name: str) -> str:
+    """Generate a URL-friendly slug from a business name."""
+
+    slug = name.lower().strip()
+    slug = re.sub(r"[^a-z0-9]+", "-", slug)
+    slug = slug.strip("-")
+    if not slug:
+        slug = "website"
+
+    unique_id = uuid.uuid4().hex[:6]
+
+    return f"{slug}-{unique_id}"
+
+
+def generate_unique_slug(
+    db: Session,
+    name: str,
+    exclude_website_id: int | None = None
+) -> str:
+    """Generate a slug that does not already belong to another website."""
+
+    for _ in range(10):
+        slug = generate_slug(name)
+
+        query = db.query(BusinessProfile).filter(
+            BusinessProfile.slug == slug
+        )
+
+        if exclude_website_id is not None:
+            query = query.filter(
+                BusinessProfile.id != exclude_website_id
+            )
+
+        if query.first() is None:
+            return slug
+
+    raise RuntimeError("Unable to generate a unique website slug.")
