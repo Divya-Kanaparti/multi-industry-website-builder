@@ -1,15 +1,29 @@
-"""
-Master Seed Runner (app/seeds/seed_all.py)
-Owner: Member 4 (Database & Deployment)
+"""Seed the template and theme catalogs with python -m app.seeds.seed_all."""
+import sys
 
-Run from `backend/`: `python -m app.seeds.seed_all`
+from app.core.database import SessionLocal
+from app.seeds.seed_industry_themes import seed_industry_themes
+from app.seeds.seed_templates import seed_templates
 
-TODO: What to implement in this file:
-1. Import `Base`, `engine`, `SessionLocal` from `app.core.database` and all models from `app.models`.
-2. Ensure tables exist (`Base.metadata.create_all(bind=engine)`).
-3. Open a DB session and call:
-   - `seed_templates(db)`
-   - `seed_industry_themes(db)`
-   - `seed_demo_user(db)`
-4. Commit, print summary, and close session cleanly.
-"""
+
+def seed_catalogs() -> tuple[int, int]:
+    """Insert missing catalog records in one transaction."""
+    with SessionLocal.begin() as db:
+        templates_added = seed_templates(db)
+        themes_added = seed_industry_themes(db)
+    return templates_added, themes_added
+
+
+def main() -> int:
+    try:
+        templates_added, themes_added = seed_catalogs()
+    except Exception:
+        print("Catalog seeding failed. The transaction was rolled back.", file=sys.stderr)
+        return 1
+    print(f"Catalogs ready. Added {templates_added} templates and {themes_added} themes.")
+    print("Demo-user seeding is not included.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -1,18 +1,26 @@
-"""
-OrderPayment SQLAlchemy Model (app/models/order_payment.py)
-Owner: Member 4 (Database & Deployment)
+from datetime import datetime
 
-Table: `orders_payments` (Section 3.3 Database Schema Design)
-Columns:
-- `id`: Integer, Primary Key, auto-increment
-- `user_id`: Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-- `website_id`: Integer, ForeignKey("business_profiles.id", ondelete="CASCADE"), nullable=False
-- `template_id`: Integer, ForeignKey("templates.id"), nullable=False
-- `amount`: Integer, nullable=False (999, 1999, 2999, or 3999)
-- `payment_status`: String(30), nullable=False, default="pending" ("pending" | "paid" | "failed")
-- `transaction_ref`: String(120), nullable=False, UNIQUE (mock/sandbox transaction ID)
-- `created_at`: DateTime, server_default=func.now()
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, func
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-TODO: Define `OrderPayment(Base)` SQLAlchemy model. Ensure `payment_status == "paid"`
-is checked before enabling any public `/site/{slug}` URL.
-"""
+from .base import Base
+
+
+class OrderPayment(Base):
+    __tablename__ = "orders_payments"
+    __table_args__ = (
+        CheckConstraint("payment_status IN ('pending', 'paid', 'failed')", name="ck_orders_payments_status"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    website_id: Mapped[int] = mapped_column(ForeignKey("business_profiles.id", ondelete="CASCADE"), nullable=False, index=True)
+    template_id: Mapped[int] = mapped_column(ForeignKey("templates.id"), nullable=False, index=True)
+    amount: Mapped[int] = mapped_column(Integer, nullable=False)
+    payment_status: Mapped[str] = mapped_column(String(30), nullable=False, default="pending", server_default="pending")
+    transaction_ref: Mapped[str] = mapped_column(String(120), nullable=False, unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, server_default=func.now())
+
+    user: Mapped["User"] = relationship(back_populates="orders")
+    business_profile: Mapped["BusinessProfile"] = relationship(back_populates="orders")
+    template: Mapped["Template"] = relationship(back_populates="orders")

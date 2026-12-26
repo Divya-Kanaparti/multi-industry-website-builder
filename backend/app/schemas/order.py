@@ -1,10 +1,24 @@
-"""
-Order Checkout & Public Site Schemas (app/schemas/order.py)
-Owner: Member 3 (Backend & APIs)
+"""Checkout request and response schemas."""
 
-TODO: Define Pydantic v2 schemas:
-1. `CheckoutRequest`: `website_id: int`, `template_id: int`, `payment_method: str = "mock_sandbox"`.
-2. `OrderPaymentOut`: `id`, `website_id`, `template_id`, `amount`, `payment_status`, `transaction_ref`, `created_at`.
-3. `CheckoutResponse`: `order: OrderPaymentOut`, `slug: str`, `live_url: str`, `website: BusinessProfileOut`.
-4. `PublicSiteResponse`: `published: bool`, `website: BusinessProfileOut`, `template: TemplateOut`, `industry_theme: IndustryThemeOut`.
-"""
+from datetime import datetime
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class CheckoutRequest(BaseModel):
+    website_id: int = Field(gt=0)
+    template_id: int = Field(gt=0)
+    payment_method: Literal["mock_sandbox"] = "mock_sandbox"
+
+
+class CheckoutResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    order_id: int
+    website_id: int
+    template_id: int
+    template_name: str
+    amount: int
+    payment_status: Literal["pending", "paid", "failed"]
+    created_at: datetime

@@ -1,13 +1,20 @@
-"""
-Template SQLAlchemy Model (app/models/template.py)
-Owner: Member 4 (Database & Deployment)
+from sqlalchemy import Integer, JSON, String
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
-Table: `templates` (Section 3.3 Database Schema Design)
-Columns:
-- `id`: Integer, Primary Key, auto-increment
-- `tier_name`: String(50), nullable=False, UNIQUE ("Basic", "Standard", "Professional", "Premium")
-- `price`: Integer, nullable=False (999, 1999, 2999, or 3999)
-- `included_features`: JSON, nullable=False (list of feature strings / section flags per tier)
+from .base import Base
 
-TODO: Define `Template(Base)` SQLAlchemy model controlling the 4 fixed price-tiered templates.
-"""
+
+class Template(Base):
+    __tablename__ = "templates"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    tier_name: Mapped[str] = mapped_column(String(50), nullable=False, unique=True)
+    price: Mapped[int] = mapped_column(Integer, nullable=False)
+    included_features: Mapped[list[str]] = mapped_column(JSON, nullable=False)
+
+    business_profiles: Mapped[list["BusinessProfile"]] = relationship(
+        back_populates="selected_template", passive_deletes="all"
+    )
+    orders: Mapped[list["OrderPayment"]] = relationship(
+        back_populates="template", passive_deletes="all"
+    )
