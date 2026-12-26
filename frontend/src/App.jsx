@@ -1,15 +1,82 @@
-/**
- * Main Router & Layout (src/App.jsx)
- * Owner: Member 1 (Platform Frontend) & Member 2 (Templates & Theming)
- *
- * TODO: What to implement in this file:
- * 1. Configure client-side routes using `Routes` and `Route`:
- *    - `/`               -> `<HomePage />` (Public landing page)
- *    - `/register`       -> `<RegisterPage />` (Step 1: Sign Up)
- *    - `/login`          -> `<LoginPage />` (Step 1: Login)
- *    - `/dashboard`      -> `<ProtectedRoute><DashboardPage /></ProtectedRoute>` (Client dashboard + Edit trigger)
- *    - `/builder`        -> `<ProtectedRoute><BusinessDetailsForm /></ProtectedRoute>` (Step 2: Create/Edit Business Form)
- *    - `/templates`      -> `<ProtectedRoute><TemplateGallery /></ProtectedRoute>` (Step 3 & 4: 4 Industry Tiers + Checkout)
- *    - `/site/:slug`     -> `<PublicSitePage />` (Step 5: Public unauthenticated live website renderer!)
- * 2. Conditionally hide builder `<Navbar />` on `/site/:slug` so the published client website renders cleanly standalone.
- */
+import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import ProtectedRoute from './components/ProtectedRoute';
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
+import DashboardPage from './pages/DashboardPage';
+import WebsiteFormPage from './pages/WebsiteFormPage';
+import TemplatesPage from './pages/TemplatesPage';
+import CheckoutPage from './pages/CheckoutPage';
+import ConfirmationPage from './pages/ConfirmationPage';
+import PublicSitePage from './pages/PublicSitePage';
+
+export default function App() {
+  const location = useLocation();
+  const isPublicSite = location.pathname.startsWith('/site/');
+
+  return (
+    <>
+      {!isPublicSite && <Navbar />}
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+
+        <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/websites/new"
+          element={
+            <ProtectedRoute>
+              <WebsiteFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/websites/:id/edit"
+          element={
+            <ProtectedRoute>
+              <WebsiteFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/websites/:id/templates"
+          element={
+            <ProtectedRoute>
+              <TemplatesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/websites/:id/checkout"
+          element={
+            <ProtectedRoute>
+              <CheckoutPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/websites/:id/confirmation"
+          element={
+            <ProtectedRoute>
+              <ConfirmationPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route path="/site/:slug" element={<PublicSitePage />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      {!isPublicSite && <Footer />}
+    </>
+  );
+}

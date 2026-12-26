@@ -1,10 +1,77 @@
-/**
- * Auth Context (src/context/AuthContext.jsx)
- * Owner: Member 1 (Platform Frontend)
- *
- * TODO: What to implement in this file:
- * 1. Store `user`, `token`, `isAuthenticated`, and `loading` state.
- * 2. On mount, check `localStorage` for saved JWT token and verify via `authService.getMe()`.
- * 3. Provide `login(credentials)`, `register(userData)`, and `logout()` functions.
- * 4. Expose `useAuth()` custom hook for `ProtectedRoute`, `Navbar`, `DashboardPage`, etc.
- */
+import { createContext, useContext, useState, useCallback } from 'react';
+import { authApi } from '../api/endpoints';
+import { getAuthToken, getStoredUser } from '../api/client';
+
+const AuthContext = createContext(null);
+
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(() => getStoredUser());
+  const [token, setToken] = useState(() => getAuthToken());
+  const [authLoading, setAuthLoading] = useState(false);
+
+  const persistSession = useCallback((nextToken, nextUser) => {
+    sessionStorage.setItem('sf_token', nextToken);
+    sessionStorage.setItem('sf_user', JSON.stringify(nextUser));
+    setToken(nextToken);
+    setUser(nextUser);
+  }, []);
+
+  const login = useCallback(
+    async (credentials) => {
+      setAuthLoading(true);
+      try {
+        const res = await authApi.login(credentials);
+        persistSession(res.token, res.user);
+        return res;
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [persistSession]
+  );
+
+  const register = useCallback(
+    async (payload) => {
+      setAuthLoading(true);
+      try {
+        const res = await authApi.register(payload);
+        persistSession(res.token, res.user);
+        return res;
+      } finally {
+        setAuthLoading(false);
+      }
+    },
+    [persistSession]
+  );
+
+  const logout = useCallback(() => {
+    sessionStorage.removeItem('sf_token');
+    sessionStorage.removeItem('sf_user');
+    setToken(null);
+    setUser(null);
+  }, []);
+
+  const isAuthenticated = Boolean(token && user);
+
+  return (
+    <AuthContext.Provider
+      value={{
+        user,
+        token,
+        isAuthenticated,
+        authLoading,
+        login,
+        register,
+        logout,
+      }}
+    >
+      {children}
+    </AuthContext.Provider>
+  );
+}
+
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error('useAuth must be used inside AuthProvider');
+  return ctx;
+}
