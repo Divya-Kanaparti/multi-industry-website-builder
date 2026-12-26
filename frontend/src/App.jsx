@@ -1,10 +1,19 @@
-// import { Routes, Route, useLocation, Navigate } from 'react-router-dom';
+// import {
+//   Routes,
+//   Route,
+//   useLocation,
+//   Navigate,
+// } from 'react-router-dom';
+
 // import Navbar from './components/Navbar';
 // import Footer from './components/Footer';
 // import ProtectedRoute from './components/ProtectedRoute';
+
 // import LandingPage from './pages/LandingPage';
 // import LoginPage from './pages/LoginPage';
 // import RegisterPage from './pages/RegisterPage';
+// import ForgotPasswordPage from './pages/ForgotPasswordPage';
+
 // import DashboardPage from './pages/DashboardPage';
 // import WebsiteFormPage from './pages/WebsiteFormPage';
 // import TemplatesPage from './pages/TemplatesPage';
@@ -12,18 +21,41 @@
 // import ConfirmationPage from './pages/ConfirmationPage';
 // import PublicSitePage from './pages/PublicSitePage';
 
+
 // export default function App() {
 //   const location = useLocation();
+
 //   const isPublicSite = location.pathname.startsWith('/site/');
 
 //   return (
 //     <>
 //       {!isPublicSite && <Navbar />}
-//       <Routes>
-//         <Route path="/" element={<LandingPage />} />
-//         <Route path="/login" element={<LoginPage />} />
-//         <Route path="/register" element={<RegisterPage />} />
 
+//       <Routes>
+
+//         {/* Public authentication routes */}
+//         <Route
+//           path="/"
+//           element={<LandingPage />}
+//         />
+
+//         <Route
+//           path="/login"
+//           element={<LoginPage />}
+//         />
+
+//         <Route
+//           path="/register"
+//           element={<RegisterPage />}
+//         />
+
+//         <Route
+//           path="/forgot-password"
+//           element={<ForgotPasswordPage />}
+//         />
+
+
+//         {/* Protected dashboard */}
 //         <Route
 //           path="/dashboard"
 //           element={
@@ -32,6 +64,9 @@
 //             </ProtectedRoute>
 //           }
 //         />
+
+
+//         {/* Create website */}
 //         <Route
 //           path="/websites/new"
 //           element={
@@ -40,6 +75,9 @@
 //             </ProtectedRoute>
 //           }
 //         />
+
+
+//         {/* Edit website */}
 //         <Route
 //           path="/websites/:id/edit"
 //           element={
@@ -48,6 +86,9 @@
 //             </ProtectedRoute>
 //           }
 //         />
+
+
+//         {/* Template selection */}
 //         <Route
 //           path="/websites/:id/templates"
 //           element={
@@ -56,6 +97,9 @@
 //             </ProtectedRoute>
 //           }
 //         />
+
+
+//         {/* Payment checkout */}
 //         <Route
 //           path="/websites/:id/checkout"
 //           element={
@@ -64,6 +108,9 @@
 //             </ProtectedRoute>
 //           }
 //         />
+
+
+//         {/* Payment confirmation */}
 //         <Route
 //           path="/websites/:id/confirmation"
 //           element={
@@ -73,14 +120,26 @@
 //           }
 //         />
 
-//         <Route path="/site/:slug" element={<PublicSitePage />} />
-//         <Route path="*" element={<Navigate to="/" replace />} />
+
+//         {/* Published public website */}
+//         <Route
+//           path="/site/:slug"
+//           element={<PublicSitePage />}
+//         />
+
+
+//         {/* Fallback route */}
+//         <Route
+//           path="*"
+//           element={<Navigate to="/" replace />}
+//         />
+
 //       </Routes>
+
 //       {!isPublicSite && <Footer />}
 //     </>
 //   );
 // }
-
 
 import {
   Routes,
@@ -105,14 +164,25 @@ import CheckoutPage from './pages/CheckoutPage';
 import ConfirmationPage from './pages/ConfirmationPage';
 import PublicSitePage from './pages/PublicSitePage';
 
+import { useTheme } from './context/ThemeContext';
+
+import './styles/dark-mode.css';
+
 
 export default function App() {
   const location = useLocation();
 
+  const { theme } = useTheme();
+
   const isPublicSite = location.pathname.startsWith('/site/');
 
+
   return (
-    <>
+    <div
+      className={isPublicSite ? undefined : 'sf-platform'}
+      data-theme={isPublicSite ? undefined : theme}
+    >
+
       {!isPublicSite && <Navbar />}
 
       <Routes>
@@ -221,6 +291,7 @@ export default function App() {
       </Routes>
 
       {!isPublicSite && <Footer />}
-    </>
+
+    </div>
   );
 }

@@ -1,0 +1,335 @@
+/* ==========================================
+   SITEFORGE THEME CONTAINER
+   ========================================== */
+
+.sf-platform {
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  color-scheme: light;
+}
+
+
+/* ==========================================
+   DARK MODE COLOR VARIABLES
+   ========================================== */
+
+.sf-platform[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0f172a;
+  --surface: #1e293b;
+  --surface-muted: #263449;
+
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+
+  --border: #334155;
+  --border-strong: #475569;
+
+  --primary: #93baff;
+  --primary-hover: #bfdbfe;
+  --primary-soft: #172e50;
+
+  --success: #34d399;
+  --success-soft: #064e3b;
+
+  --warning: #fbbf24;
+  --warning-soft: #422006;
+
+  --danger: #fca5a5;
+  --danger-soft: #450a0a;
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+  --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.35);
+
+  background-color: var(--bg);
+  color: var(--text);
+}
+
+
+/* ==========================================
+   NAVIGATION BAR
+   ========================================== */
+
+.sf-platform[data-theme="dark"] .navbar {
+  background: rgba(15, 23, 42, 0.96);
+  border-bottom-color: var(--border);
+}
+
+.sf-platform[data-theme="dark"] .brand {
+  color: var(--text);
+}
+
+.sf-platform[data-theme="dark"] .nav-user {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.sf-platform[data-theme="dark"] .nav-links.open {
+  background: var(--surface);
+  border-color: var(--border);
+}
+
+
+/* ==========================================
+   THEME TOGGLE BUTTON
+   ========================================== */
+
+.theme-toggle {
+  width: 38px;
+  height: 38px;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  border: 1px solid var(--border);
+  border-radius: 10px;
+
+  background: var(--surface);
+  color: var(--text);
+
+  cursor: pointer;
+  flex-shrink: 0;
+
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: var(--surface-muted);
+  color: var(--primary);
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 3px;
+}
+
+.sf-platform[data-theme="dark"] .theme-toggle {
+  color: #fbbf24;
+}
+
+
+/* ==========================================
+   CARDS AND MODALS
+   ========================================== */
+
+.sf-platform[data-theme="dark"]
+.card:not(.m3-site *) {
+  background: var(--surface);
+  border-color: var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.sf-platform[data-theme="dark"] .modal-panel {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.sf-platform[data-theme="dark"] .modal-header {
+  border-bottom-color: var(--border);
+}
+
+
+/* ==========================================
+   BUTTONS
+   ========================================== */
+
+.sf-platform[data-theme="dark"]
+.btn-primary:not(.m3-site *) {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.sf-platform[data-theme="dark"]
+.btn-primary:not(.m3-site *):hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.sf-platform[data-theme="dark"]
+.btn-secondary:not(.m3-site *),
+
+.sf-platform[data-theme="dark"]
+.btn-outline:not(.m3-site *) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.sf-platform[data-theme="dark"]
+.btn-ghost:not(.m3-site *) {
+  color: var(--text-muted);
+}
+
+.sf-platform[data-theme="dark"]
+.btn-ghost:not(.m3-site *):hover {
+  background: var(--surface-muted);
+  color: var(--text);
+}
+
+.sf-platform[data-theme="dark"]
+.btn-success:not(.m3-site *) {
+  background: #047857;
+  color: #ffffff;
+}
+
+.sf-platform[data-theme="dark"]
+.btn-danger-outline:not(.m3-site *) {
+  color: var(--danger);
+  background: var(--surface);
+  border-color: #7f1d1d;
+}
+
+
+/* ==========================================
+   FORMS
+   ========================================== */
+
+.sf-platform[data-theme="dark"]
+.form-input:not(.m3-site *),
+
+.sf-platform[data-theme="dark"]
+.form-select:not(.m3-site *),
+
+.sf-platform[data-theme="dark"]
+.form-textarea:not(.m3-site *) {
+  background: var(--surface);
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.sf-platform[data-theme="dark"]
+.form-input:not(.m3-site *)::placeholder,
+
+.sf-platform[data-theme="dark"]
+.form-textarea:not(.m3-site *)::placeholder {
+  color: var(--text-subtle);
+}
+
+.sf-platform[data-theme="dark"]
+.form-input:not(.m3-site *):focus,
+
+.sf-platform[data-theme="dark"]
+.form-select:not(.m3-site *):focus,
+
+.sf-platform[data-theme="dark"]
+.form-textarea:not(.m3-site *):focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.15);
+}
+
+.sf-platform[data-theme="dark"]
+.form-input:not(.m3-site *).has-error,
+
+.sf-platform[data-theme="dark"]
+.form-select:not(.m3-site *).has-error,
+
+.sf-platform[data-theme="dark"]
+.form-textarea:not(.m3-site *).has-error {
+  border-color: var(--danger);
+}
+
+.sf-platform[data-theme="dark"]
+select:not(.m3-site *) option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+
+/* ==========================================
+   ALERTS
+   ========================================== */
+
+.sf-platform[data-theme="dark"]
+.alert-danger:not(.m3-site *) {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #7f1d1d;
+}
+
+.sf-platform[data-theme="dark"]
+.alert-success:not(.m3-site *) {
+  background: #064e3b;
+  color: #a7f3d0;
+  border-color: #047857;
+}
+
+.sf-platform[data-theme="dark"]
+.alert-info:not(.m3-site *) {
+  background: #172e50;
+  color: #bfdbfe;
+  border-color: #1e40af;
+}
+
+
+/* ==========================================
+   EXISTING INLINE WHITE SURFACES
+   ========================================== */
+
+.sf-platform[data-theme="dark"]
+section[style*="background: rgb(255, 255, 255)"]:not(.m3-site):not(.m3-site *),
+
+.sf-platform[data-theme="dark"]
+div[style*="background: rgb(255, 255, 255)"]:not(.m3-site):not(.m3-site *) {
+  background: var(--surface) !important;
+}
+
+
+/* ==========================================
+   KEEP WEBSITE TEMPLATE PREVIEWS UNCHANGED
+   ========================================== */
+
+.sf-platform[data-theme="dark"] .m3-site {
+  color-scheme: light;
+
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f1f5f9;
+
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-subtle: #64748b;
+
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eff6ff;
+
+  --success: #059669;
+  --success-soft: #ecfdf5;
+
+  --warning: #d97706;
+  --warning-soft: #fffbeb;
+
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.12);
+
+  background: #ffffff;
+  color: #0f172a;
+}
+
+
+/* ==========================================
+   MOBILE RESPONSIVENESS
+   ========================================== */
+
+@media (max-width: 720px) {
+
+  .theme-toggle {
+    width: 36px;
+    height: 36px;
+  }
+
+}
