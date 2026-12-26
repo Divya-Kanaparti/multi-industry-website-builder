@@ -1,12 +1,42 @@
-"""
-Seed Script: 4 Fixed Price-Tiered Templates (app/seeds/seed_templates.py)
-Owner: Member 4 (Database & Deployment)
+"""Insert missing template tiers without changing existing records."""
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
-TODO: What to implement in this file:
-1. Upsert (insert if missing, update if exists) the exact 4 fixed templates in MySQL `templates` table:
-   - `Basic` (₹999): Company Info, Logo, Tagline & About; Services & Contact Footer; Industry-Specific Theme.
-   - `Standard` (₹1,999): Basic + Founder Profile, Stats Counters, Live Free Google Map Embed.
-   - `Professional` (₹2,999): Standard + Portfolio Showcase, Image Gallery Grid & Client Reviews.
-   - `Premium` (₹3,999): Professional + Enhanced Hero Layout, Visual Polish & Smooth Animations.
-2. Define `seed_templates(db: Session)` function.
-"""
+from app.models import Template
+
+
+TEMPLATES = (
+    ("Basic", 999, (
+        "Company information", "Logo", "Tagline and about", "Services",
+        "Contact footer", "Industry-specific theme",
+    )),
+    ("Standard", 1999, (
+        "Company information", "Logo", "Tagline and about", "Services",
+        "Contact footer", "Industry-specific theme", "Founder profile",
+        "Stats counters", "Live Google Map embed",
+    )),
+    ("Professional", 2999, (
+        "Company information", "Logo", "Tagline and about", "Services",
+        "Contact footer", "Industry-specific theme", "Founder profile",
+        "Stats counters", "Live Google Map embed", "Portfolio showcase",
+        "Image gallery grid", "Client reviews",
+    )),
+    ("Premium", 3999, (
+        "Company information", "Logo", "Tagline and about", "Services",
+        "Contact footer", "Industry-specific theme", "Founder profile",
+        "Stats counters", "Live Google Map embed", "Portfolio showcase",
+        "Image gallery grid", "Client reviews", "Enhanced hero layout",
+        "Visual polish", "Smooth animations",
+    )),
+)
+
+
+def seed_templates(db: Session) -> int:
+    """Add missing tiers to the caller's transaction and return the count."""
+    added = 0
+    for name, price, features in TEMPLATES:
+        existing = db.scalar(select(Template.id).where(Template.tier_name == name))
+        if existing is None:
+            db.add(Template(tier_name=name, price=price, included_features=list(features)))
+            added += 1
+    return added

@@ -1,345 +1,345 @@
-# """
-# Order Checkout & Publishing Service (app/services/order_service.py)
-# Owner: Member 3 (Backend & APIs)
 
-# TODO: What to implement in this file:
-# 1. `process_mock_checkout(db: Session, user_id: int, payload: CheckoutRequest) -> CheckoutResponse`:
-#    - Fetch `BusinessProfile` (`payload.website_id`) -> verify exists & `user_id` owns it.
-#    - Fetch `Template` (`payload.template_id`) -> verify exists (price 999 / 1999 / 2999 / 3999).
-#    - Record mock/sandbox payment in `orders_payments`:
-#      - `amount = template.price`
-#      - `payment_status = "paid"`
-#      - `transaction_ref = f"TXN_MOCK_{uuid4().hex[:10].upper()}"`
-#    - Generate collision-free unique slug if not already assigned (or update if needed):
-#      `slug = generate_unique_slug(db, website.company_name, exclude_website_id=website.id)`
-#    - Update `website`:
-#      - `website.slug = slug`
-#      - `website.selected_template_id = template.id`
-#      - `website.is_published = True`
-#    - Commit transaction atomically and return `{ order, slug, live_url: f"/site/{slug}", website }`.
-# """
+# from uuid import uuid4
+
+# from fastapi import HTTPException, status
+# from sqlalchemy.orm import Session
+
+# from app.models.business_profile import BusinessProfile
+# from app.models.template import Template
+# from app.models.order_payment import OrderPayment
+
+# from app.schemas.order import (
+#     CheckoutRequest,
+#     CheckoutResponse,
+#     OrderPaymentOut,
+# )
+
+# from app.schemas.website import BusinessProfileOut
+
+# from app.utils.slug_generator import generate_unique_slug
+
+
+# ALLOWED_TEMPLATE_PRICES = {999, 1999, 2999, 3999}
+
+
+# def checkout_website(
+#     db: Session,
+#     user_id: int,
+#     payload: CheckoutRequest
+# ) -> CheckoutResponse:
+
+#     try:
+#         # 1. Fetch the business website
+#         website = db.query(BusinessProfile).filter(
+#             BusinessProfile.id == payload.website_id
+#         ).first()
+
+#         if not website:
+#             raise HTTPException(
+#                 status_code=status.HTTP_404_NOT_FOUND,
+#                 detail="Website not found."
+#             )
+
+#         # 2. Verify website ownership
+#         if website.user_id != user_id:
+#             raise HTTPException(
+#                 status_code=status.HTTP_403_FORBIDDEN,
+#                 detail="You do not own this website."
+#             )
+
+#         # 3. Validate payment method
+#         if payload.payment_method != "mock_sandbox":
+#             raise HTTPException(
+#                 status_code=status.HTTP_400_BAD_REQUEST,
+#                 detail="Only mock sandbox payments are supported."
+#             )
+
+#         # 4. Fetch selected template
+#         template = db.query(Template).filter(
+#             Template.id == payload.template_id
+#         ).first()
+
+#         if not template:
+#             raise HTTPException(
+#                 status_code=status.HTTP_404_NOT_FOUND,
+#                 detail="Selected template not found."
+#             )
+
+#         # 5. Validate template price
+#         if template.price not in ALLOWED_TEMPLATE_PRICES:
+#             raise HTTPException(
+#                 status_code=status.HTTP_400_BAD_REQUEST,
+#                 detail="Invalid template price."
+#             )
+
+#         # 6. Generate a unique slug if necessary
+#         if not website.slug:
+#             website.slug = generate_unique_slug(
+#                 db,
+#                 website.company_name,
+#                 exclude_website_id=website.id
+#             )
+#         else:
+#             existing_slug = db.query(BusinessProfile).filter(
+#                 BusinessProfile.slug == website.slug,
+#                 BusinessProfile.id != website.id
+#             ).first()
+
+#             if existing_slug:
+#                 website.slug = generate_unique_slug(
+#                     db,
+#                     website.company_name,
+#                     exclude_website_id=website.id
+#                 )
+
+#         # 7. Assign template and publish website
+#         website.selected_template_id = template.id
+#         website.is_published = True
+
+#         # 8. Create mock payment record
+#         order = OrderPayment(
+#             user_id=user_id,
+#             website_id=website.id,
+#             template_id=template.id,
+#             amount=template.price,
+#             payment_status="paid",
+#             transaction_ref=f"TXN_MOCK_{uuid4().hex[:10].upper()}"
+#         )
+
+#         db.add(order)
+
+#         # 9. Commit payment and publishing together
+#         db.commit()
+
+#         db.refresh(order)
+#         db.refresh(website)
+
+#         # 10. Build response
+#         return CheckoutResponse(
+#             order=OrderPaymentOut.model_validate(
+#                 order,
+#                 from_attributes=True
+#             ),
+#             slug=website.slug,
+#             live_url=f"/site/{website.slug}",
+#             website=BusinessProfileOut.model_validate(
+#                 website,
+#                 from_attributes=True
+#             )
+#         )
+
+#     except HTTPException:
+#         db.rollback()
+#         raise
+
+#     except Exception:
+#         db.rollback()
+#         raise
+
+
+# def get_user_orders(
+#     db: Session,
+#     user_id: int
+# ) -> list[OrderPaymentOut]:
+
+#     orders = (
+#         db.query(OrderPayment)
+#         .filter(OrderPayment.user_id == user_id)
+#         .order_by(OrderPayment.created_at.desc())
+#         .all()
+#     )
+
+#     return [
+#         OrderPaymentOut.model_validate(
+#             order,
+#             from_attributes=True
+#         )
+#         for order in orders
+#     ]
+
+
+# # Alias matching the original TODO function name
+# process_mock_checkout = checkout_website
 
 from uuid import uuid4
 
-from fastapi import HTTPException
-from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError, OperationalError
+from fastapi import HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.models.business_profile import BusinessProfile
-from app.models.industry_theme import IndustryTheme
-from app.models.order_payment import OrderPayment
 from app.models.template import Template
+from app.models.order_payment import OrderPayment
 
 from app.schemas.order import (
     CheckoutRequest,
     CheckoutResponse,
-    OrderPaymentOut
+    OrderPaymentOut,
 )
 
 from app.schemas.website import BusinessProfileOut
-from app.services.website_projection import website_data
 from app.utils.slug_generator import generate_unique_slug
 
 
-# Fixed template pricing as specified in the assessment
-TIER_PRICES = {
-    "basic": 999,
-    "standard": 1999,
-    "professional": 2999,
-    "premium": 3999
-}
+ALLOWED_TEMPLATE_PRICES = {999, 1999, 2999, 3999}
 
 
-# Convert database order into response schema
-def serialize_order(order: OrderPayment) -> OrderPaymentOut:
-
-    return OrderPaymentOut(
-        id=order.id,
-        website_id=order.website_id,
-        template_id=order.template_id,
-        amount=order.amount,
-        payment_status=order.payment_status,
-        transaction_ref=order.transaction_ref,
-        created_at=order.created_at
-    )
-
-
-# Prepare checkout response
-def build_checkout_response(
-    db: Session,
-    website: BusinessProfile,
-    order: OrderPayment
-) -> CheckoutResponse:
-
-    return CheckoutResponse(
-        order=serialize_order(order),
-        slug=website.slug,
-        live_url=f"/site/{website.slug}",
-        website=BusinessProfileOut.model_validate(
-            website_data(db, website)
-        )
-    )
-
-
-# Process individual checkout transaction
-def process_checkout(
-    db: Session,
-    user_id: int,
-    payload: CheckoutRequest
-) -> CheckoutResponse:
-
-    # 1. Allow only simulated payments
-    if payload.payment_method not in (
-        "mock",
-        "mock_sandbox"
-    ):
-        raise HTTPException(
-            status_code=400,
-            detail="Only mock payments are supported"
-        )
-
-    # 2. Fetch and lock the website record
-    website = db.scalars(
-        select(BusinessProfile)
-        .where(
-            BusinessProfile.id == payload.website_id
-        )
-        .with_for_update()
-        .execution_options(populate_existing=True)
-    ).first()
-
-    if website is None or website.user_id != user_id:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Website not found"
-        )
-
-    # 3. Prevent duplicate successful payments
-    existing_order = db.scalars(
-        select(OrderPayment)
-        .where(
-            OrderPayment.website_id == website.id,
-            OrderPayment.user_id == user_id,
-            OrderPayment.payment_status == "paid"
-        )
-        .order_by(OrderPayment.id.desc())
-        .with_for_update()
-    ).first()
-
-    if existing_order is not None:
-
-        if (
-            existing_order.template_id == payload.template_id
-            and website.is_published
-            and website.slug
-            and website.selected_template_id
-            == existing_order.template_id
-        ):
-
-            return build_checkout_response(
-                db,
-                website,
-                existing_order
-            )
-
-        raise HTTPException(
-            status_code=409,
-            detail="Website has already been purchased"
-        )
-
-    if website.is_published:
-
-        raise HTTPException(
-            status_code=409,
-            detail="Invalid website publication state"
-        )
-
-    # 4. Retrieve the selected template
-    template = db.get(
-        Template,
-        payload.template_id
-    )
-
-    if template is None:
-
-        raise HTTPException(
-            status_code=404,
-            detail="Template not found"
-        )
-
-    # 5. Validate template price on the server
-    tier_name = template.tier_name.strip().lower()
-
-    expected_price = TIER_PRICES.get(tier_name)
-
-    if (
-        expected_price is None
-        or template.price != expected_price
-    ):
-
-        raise HTTPException(
-            status_code=409,
-            detail="Invalid template pricing configuration"
-        )
-
-    # 6. Verify the selected industry
-    industry_theme = db.scalars(
-        select(IndustryTheme)
-        .where(
-            IndustryTheme.industry_key == website.industry
-        )
-    ).first()
-
-    if industry_theme is None:
-
-        raise HTTPException(
-            status_code=422,
-            detail="Unsupported website industry"
-        )
-
-    # 7. Validate required business information
-    if not all([
-        website.company_name
-        and website.company_name.strip(),
-
-        website.tagline
-        and website.tagline.strip(),
-
-        website.about_company
-        and website.about_company.strip(),
-
-        website.contact_details
-    ]):
-
-        raise HTTPException(
-            status_code=422,
-            detail="Complete business details before publishing"
-        )
-
-    # 8. Check for existing website slugs
-    def slug_exists(candidate: str) -> bool:
-
-        result = db.scalar(
-            select(BusinessProfile.id)
-            .where(
-                BusinessProfile.slug == candidate,
-                BusinessProfile.id != website.id
-            )
-        )
-
-        return result is not None
-
-    # Generate the unique website slug
-    if not website.slug:
-
-        website.slug = generate_unique_slug(
-            website.company_name,
-            slug_exists
-        )
-
-    # 9. Generate a mock transaction reference
-    transaction_ref = (
-        f"TXN_MOCK_{uuid4().hex.upper()}"
-    )
-
-    # 10. Create payment record
-    order = OrderPayment(
-        user_id=user_id,
-        website_id=website.id,
-        template_id=template.id,
-        amount=expected_price,
-        payment_status="paid",
-        transaction_ref=transaction_ref
-    )
-
-    db.add(order)
-
-    # 11. Publish the website
-    website.selected_template_id = template.id
-    website.is_published = True
-
-    # Flush changes without committing immediately
-    db.flush()
-    db.refresh(order)
-
-    # 12. Prepare response
-    return build_checkout_response(
-        db,
-        website,
-        order
-    )
-
-
-# Main checkout service used by the order router
 def checkout_website(
     db: Session,
     user_id: int,
     payload: CheckoutRequest
 ) -> CheckoutResponse:
 
-    # Retry concurrent checkout conflicts
-    for attempt in range(3):
+    try:
+        # 1. Fetch and lock the business website
+        website = (
+            db.query(BusinessProfile)
+            .filter(BusinessProfile.id == payload.website_id)
+            .populate_existing()
+            .with_for_update()
+            .first()
+        )
 
-        try:
-
-            response = process_checkout(
-                db,
-                user_id,
-                payload
+        if not website:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Website not found."
             )
 
-            # Commit payment and publication together
-            db.commit()
+        # 2. Verify website ownership
+        if website.user_id != user_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="You do not own this website."
+            )
 
-            return response
+        # 3. Validate payment method
+        if payload.payment_method != "mock_sandbox":
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Only mock sandbox payments are supported."
+            )
 
-        except (IntegrityError, OperationalError) as exc:
+        # 4. Fetch selected template
+        template = db.query(Template).filter(
+            Template.id == payload.template_id
+        ).first()
 
-            db.rollback()
+        if not template:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Selected template not found."
+            )
 
-            error_code = getattr(
-                exc.orig,
-                "args",
-                (None,)
-            )[0]
+        # 5. Validate template price
+        if template.price not in ALLOWED_TEMPLATE_PRICES:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Invalid template price."
+            )
 
-            # MySQL duplicate key, deadlock and lock timeout
-            if error_code not in (1062, 1213, 1205):
-                raise
+        # 6. Prevent duplicate successful payments
+        existing_order = (
+            db.query(OrderPayment)
+            .filter(
+                OrderPayment.website_id == website.id,
+                OrderPayment.template_id == template.id,
+                OrderPayment.payment_status == "paid"
+            )
+            .with_for_update()
+            .first()
+        )
 
-            if attempt == 2:
+        if existing_order:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="This website has already paid for this template."
+            )
 
-                raise HTTPException(
-                    status_code=409,
-                    detail="Concurrent checkout. Please retry."
-                ) from exc
+        # 7. Generate a unique slug if necessary
+        if not website.slug:
+            website.slug = generate_unique_slug(
+                db,
+                website.company_name,
+                exclude_website_id=website.id
+            )
+        else:
+            existing_slug = db.query(BusinessProfile).filter(
+                BusinessProfile.slug == website.slug,
+                BusinessProfile.id != website.id
+            ).first()
 
-        except Exception:
+            if existing_slug:
+                website.slug = generate_unique_slug(
+                    db,
+                    website.company_name,
+                    exclude_website_id=website.id
+                )
 
-            db.rollback()
-            raise
+        # 8. Assign template and publish website
+        website.selected_template_id = template.id
+        website.is_published = True
 
-    raise HTTPException(
-        status_code=409,
-        detail="Please retry checkout"
-    )
+        # 9. Create mock payment record
+        order = OrderPayment(
+            user_id=user_id,
+            website_id=website.id,
+            template_id=template.id,
+            amount=template.price,
+            payment_status="paid",
+            transaction_ref=f"TXN_MOCK_{uuid4().hex[:10].upper()}"
+        )
+
+        db.add(order)
+
+        # 10. Commit payment and publishing together
+        db.commit()
+
+        db.refresh(order)
+        db.refresh(website)
+
+        # 11. Build response
+        return CheckoutResponse(
+            order=OrderPaymentOut.model_validate(
+                order,
+                from_attributes=True
+            ),
+            slug=website.slug,
+            live_url=f"/site/{website.slug}",
+            website=BusinessProfileOut.model_validate(
+                website,
+                from_attributes=True
+            )
+        )
+
+    except HTTPException:
+        db.rollback()
+        raise
+
+    except Exception:
+        db.rollback()
+        raise
 
 
-# Retrieve payment history of the logged-in user
 def get_user_orders(
     db: Session,
     user_id: int
 ) -> list[OrderPaymentOut]:
 
-    orders = db.scalars(
-        select(OrderPayment)
-        .where(OrderPayment.user_id == user_id)
-        .order_by(OrderPayment.id.desc())
-    ).all()
+    orders = (
+        db.query(OrderPayment)
+        .filter(OrderPayment.user_id == user_id)
+        .order_by(OrderPayment.created_at.desc())
+        .all()
+    )
 
     return [
-        serialize_order(order)
+        OrderPaymentOut.model_validate(
+            order,
+            from_attributes=True
+        )
         for order in orders
     ]
+
+
+# Alias matching the original TODO function name
+process_mock_checkout = checkout_website
