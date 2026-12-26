@@ -1,330 +1,4 @@
-// import { useEffect, useState } from 'react';
-// import { useParams, useSearchParams, useNavigate, Link } from 'react-router-dom';
-// import {
-//   CreditCard,
-//   Smartphone,
-//   Building,
-//   ShieldCheck,
-//   ArrowLeft,
-//   AlertCircle,
-//   Lock,
-// } from 'lucide-react';
-// import { websiteApi, ordersApi } from '../api/endpoints';
-// import { getIndustryTheme, getTemplateTier } from '../data/industries';
-// import { useToast } from '../components/Toast';
-
-// export default function CheckoutPage() {
-//   const { id } = useParams();
-//   const [searchParams] = useSearchParams();
-//   const navigate = useNavigate();
-//   const { showToast } = useToast();
-
-//   const templateId = searchParams.get('template') || 'basic';
-//   const tier = getTemplateTier(templateId);
-
-//   const [website, setWebsite] = useState(null);
-//   const [loading, setLoading] = useState(true);
-//   const [paying, setPaying] = useState(false);
-//   const [error, setError] = useState('');
-//   const [paymentMethod, setPaymentMethod] = useState('card');
-//   const [cardForm, setCardForm] = useState({
-//     name: '',
-//     number: '4242 4242 4242 4242',
-//     expiry: '12/28',
-//     cvv: '123',
-//   });
-//   const [upiId, setUpiId] = useState('demo@upi');
-
-//   useEffect(() => {
-//     let cancelled = false;
-//     (async () => {
-//       setLoading(true);
-//       setError('');
-//       try {
-//         const site = await websiteApi.getById(id);
-//         if (!cancelled) setWebsite(site);
-//       } catch (err) {
-//         if (!cancelled) setError(err.message || 'Could not load website for checkout.');
-//       } finally {
-//         if (!cancelled) setLoading(false);
-//       }
-//     })();
-//     return () => {
-//       cancelled = true;
-//     };
-//   }, [id]);
-
-//   const handlePay = async (e) => {
-//     e.preventDefault();
-//     setError('');
-
-//     if (paymentMethod === 'card' && (!cardForm.number.trim() || !cardForm.expiry.trim() || !cardForm.cvv.trim())) {
-//       setError('Please complete the test card fields.');
-//       return;
-//     }
-//     if (paymentMethod === 'upi' && !upiId.includes('@')) {
-//       setError('Enter a valid test UPI ID (e.g., demo@upi).');
-//       return;
-//     }
-
-//     setPaying(true);
-//     try {
-//       const result = await ordersApi.checkout({
-//         websiteId: id,
-//         templateId: tier.id,
-//         paymentMethod,
-//       });
-//       showToast('Payment successful! Your website is now live.', 'success');
-//       navigate(`/websites/${id}/confirmation`, {
-//         replace: true,
-//         state: {
-//           slug: result.slug || result.website?.slug,
-//           transactionRef: result.transactionRef || result.order?.transactionRef,
-//           amount: tier.price,
-//           tierName: tier.tierName,
-//           companyName: website?.companyName,
-//         },
-//       });
-//     } catch (err) {
-//       setError(err.message || 'Payment failed. Please try again.');
-//     } finally {
-//       setPaying(false);
-//     }
-//   };
-
-//   if (loading) {
-//     return (
-//       <div className="page-shell">
-//         <div className="container" style={{ textAlign: 'center', padding: '80px 20px' }}>
-//           <div className="spinner spinner-dark" style={{ margin: '0 auto 12px', width: 28, height: 28 }} />
-//           <p style={{ color: 'var(--text-muted)' }}>Preparing checkout...</p>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   if (!website) {
-//     return (
-//       <div className="page-shell">
-//         <div className="container" style={{ maxWidth: 600 }}>
-//           <div className="alert alert-danger">
-//             <AlertCircle size={18} />
-//             <span>{error || 'Website not found.'}</span>
-//           </div>
-//           <Link to="/dashboard" className="btn btn-secondary" style={{ marginTop: 16 }}>
-//             Back to Dashboard
-//           </Link>
-//         </div>
-//       </div>
-//     );
-//   }
-
-//   const theme = getIndustryTheme(website.industry);
-
-//   return (
-//     <div className="page-shell">
-//       <div className="container" style={{ maxWidth: 960 }}>
-//         <Link
-//           to={`/websites/${id}/templates`}
-//           style={{
-//             display: 'inline-flex',
-//             alignItems: 'center',
-//             gap: 6,
-//             fontSize: '0.875rem',
-//             color: 'var(--text-muted)',
-//             marginBottom: 10,
-//           }}
-//         >
-//           <ArrowLeft size={15} /> Back to Templates
-//         </Link>
-
-//         <h1 style={{ fontFamily: 'var(--font-display)', fontSize: '1.75rem', margin: '0 0 24px' }}>
-//           Complete Checkout
-//         </h1>
-
-//         <div className="grid-2" style={{ alignItems: 'start' }}>
-//           {/* Order Summary */}
-//           <div className="card">
-//             <div className="card-body">
-//               <h2 style={{ fontSize: '1.15rem', margin: '0 0 16px' }}>Order Summary</h2>
-//               <div style={{ display: 'flex', flexDirection: 'column', gap: 12, fontSize: '0.94rem' }}>
-//                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-//                   <span style={{ color: 'var(--text-muted)' }}>Business Name</span>
-//                   <strong>{website.companyName}</strong>
-//                 </div>
-//                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-//                   <span style={{ color: 'var(--text-muted)' }}>Industry Theme</span>
-//                   <span className="badge" style={{ background: theme.softBg, color: theme.primaryColor }}>
-//                     {theme.label}
-//                   </span>
-//                 </div>
-//                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-//                   <span style={{ color: 'var(--text-muted)' }}>Selected Tier</span>
-//                   <strong>{tier.tierName}</strong>
-//                 </div>
-//                 <div
-//                   style={{
-//                     borderTop: '1px solid var(--border)',
-//                     paddingTop: 14,
-//                     marginTop: 4,
-//                     display: 'flex',
-//                     justifyContent: 'space-between',
-//                     alignItems: 'center',
-//                     fontSize: '1.15rem',
-//                   }}
-//                 >
-//                   <span style={{ fontWeight: 700 }}>Total Payable</span>
-//                   <strong style={{ fontSize: '1.45rem', color: 'var(--primary)' }}>
-//                     ₹{tier.price.toLocaleString('en-IN')}/-
-//                   </strong>
-//                 </div>
-//               </div>
-
-//               <div className="alert alert-info" style={{ marginTop: 20 }}>
-//                 <ShieldCheck size={18} style={{ flexShrink: 0, marginTop: 2 }} />
-//                 <div style={{ fontSize: '0.82rem' }}>
-//                   <strong>Test / Sandbox Mode:</strong> Simulated payment gateway. No real money is
-//                   charged. Your unique public URL will be generated immediately after confirmation.
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-
-//           {/* Simulated Payment Form */}
-//           <form onSubmit={handlePay} className="card">
-//             <div className="card-body">
-//               <h2 style={{ fontSize: '1.15rem', margin: '0 0 16px' }}>Payment Method (Sandbox)</h2>
-
-//               {error && (
-//                 <div className="alert alert-danger" style={{ marginBottom: 16 }}>
-//                   <AlertCircle size={18} />
-//                   <span>{error}</span>
-//                 </div>
-//               )}
-
-//               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 10, marginBottom: 20 }}>
-//                 {[
-//                   { id: 'card', label: 'Card', icon: CreditCard },
-//                   { id: 'upi', label: 'UPI', icon: Smartphone },
-//                   { id: 'netbanking', label: 'Netbanking', icon: Building },
-//                 ].map((m) => {
-//                   const Icon = m.icon;
-//                   const active = paymentMethod === m.id;
-//                   return (
-//                     <button
-//                       key={m.id}
-//                       type="button"
-//                       onClick={() => setPaymentMethod(m.id)}
-//                       style={{
-//                         padding: '12px 10px',
-//                         borderRadius: 'var(--radius-sm)',
-//                         border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
-//                         background: active ? 'var(--primary-soft)' : '#fff',
-//                         color: active ? 'var(--primary)' : 'var(--text-muted)',
-//                         display: 'flex',
-//                         flexDirection: 'column',
-//                         alignItems: 'center',
-//                         gap: 6,
-//                         fontWeight: 600,
-//                         fontSize: '0.85rem',
-//                         cursor: 'pointer',
-//                       }}
-//                     >
-//                       <Icon size={18} />
-//                       {m.label}
-//                     </button>
-//                   );
-//                 })}
-//               </div>
-
-//               {paymentMethod === 'card' && (
-//                 <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-//                   <div className="form-group">
-//                     <label className="form-label">Cardholder Name</label>
-//                     <input
-//                       type="text"
-//                       className="form-input"
-//                       placeholder="Name on card"
-//                       value={cardForm.name}
-//                       onChange={(e) => setCardForm({ ...cardForm, name: e.target.value })}
-//                     />
-//                   </div>
-//                   <div className="form-group">
-//                     <label className="form-label">Test Card Number</label>
-//                     <input
-//                       type="text"
-//                       className="form-input"
-//                       value={cardForm.number}
-//                       onChange={(e) => setCardForm({ ...cardForm, number: e.target.value })}
-//                     />
-//                   </div>
-//                   <div className="grid-2">
-//                     <div className="form-group">
-//                       <label className="form-label">Expiry</label>
-//                       <input
-//                         type="text"
-//                         className="form-input"
-//                         value={cardForm.expiry}
-//                         onChange={(e) => setCardForm({ ...cardForm, expiry: e.target.value })}
-//                       />
-//                     </div>
-//                     <div className="form-group">
-//                       <label className="form-label">CVV</label>
-//                       <input
-//                         type="password"
-//                         className="form-input"
-//                         value={cardForm.cvv}
-//                         onChange={(e) => setCardForm({ ...cardForm, cvv: e.target.value })}
-//                       />
-//                     </div>
-//                   </div>
-//                 </div>
-//               )}
-
-//               {paymentMethod === 'upi' && (
-//                 <div className="form-group">
-//                   <label className="form-label">Test UPI ID</label>
-//                   <input
-//                     type="text"
-//                     className="form-input"
-//                     value={upiId}
-//                     onChange={(e) => setUpiId(e.target.value)}
-//                     placeholder="demo@upi"
-//                   />
-//                 </div>
-//               )}
-
-//               {paymentMethod === 'netbanking' && (
-//                 <div className="form-group">
-//                   <label className="form-label">Select Test Bank</label>
-//                   <select className="form-select" defaultValue="sbi">
-//                     <option value="sbi">State Bank of India (Sandbox)</option>
-//                     <option value="hdfc">HDFC Bank (Sandbox)</option>
-//                     <option value="icici">ICICI Bank (Sandbox)</option>
-//                   </select>
-//                 </div>
-//               )}
-
-//               <button
-//                 type="submit"
-//                 className="btn btn-primary btn-lg"
-//                 disabled={paying}
-//                 style={{ width: '100%', marginTop: 22 }}
-//               >
-//                 {paying ? <span className="spinner" /> : <Lock size={17} />}
-//                 {paying
-//                   ? 'Processing Sandbox Payment...'
-//                   : `Pay ₹${tier.price.toLocaleString('en-IN')}/- & Publish`}
-//               </button>
-//             </div>
-//           </form>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// }
-
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import {
   useParams,
   useSearchParams,
@@ -333,11 +7,15 @@ import {
 } from 'react-router-dom';
 
 import {
+  QrCode,
   CreditCard,
+  Smartphone,
+  Building,
   ShieldCheck,
   ArrowLeft,
   AlertCircle,
   Lock,
+  CheckCircle2,
 } from 'lucide-react';
 
 import {
@@ -348,6 +26,78 @@ import {
 
 import { getIndustryTheme } from '../data/industries';
 import { useToast } from '../components/Toast';
+
+const BANKS = [
+  { id: 'sbi', name: 'State Bank of India' },
+  { id: 'hdfc', name: 'HDFC Bank' },
+  { id: 'icici', name: 'ICICI Bank' },
+  { id: 'axis', name: 'Axis Bank' },
+  { id: 'kotak', name: 'Kotak Mahindra Bank' },
+  { id: 'pnb', name: 'Punjab National Bank' },
+];
+
+function UpiQrMatrix({ seedText }) {
+  const size = 21;
+  const cells = useMemo(() => {
+    const grid = Array.from({ length: size }, () => Array(size).fill(false));
+
+    const drawFinder = (r0, c0) => {
+      for (let r = 0; r < 7; r += 1) {
+        for (let c = 0; c < 7; c += 1) {
+          const isBorder = r === 0 || r === 6 || c === 0 || c === 6;
+          const isCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+          grid[r0 + r][c0 + c] = isBorder || isCenter;
+        }
+      }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    let hash = 2166136261;
+    for (let i = 0; i < seedText.length; i += 1) {
+      hash ^= seedText.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    for (let r = 0; r < size; r += 1) {
+      for (let c = 0; c < size; c += 1) {
+        const inTopLeft = r < 8 && c < 8;
+        const inTopRight = r < 8 && c >= size - 8;
+        const inBottomLeft = r >= size - 8 && c < 8;
+        if (inTopLeft || inTopRight || inBottomLeft) continue;
+        hash ^= (r * 31 + c * 17) & 0xff;
+        hash = Math.imul(hash, 16777619);
+        grid[r][c] = (hash >>> 0) % 2 === 0;
+      }
+    }
+    return grid;
+  }, [seedText]);
+
+  return (
+    <svg
+      width="176"
+      height="176"
+      viewBox={`0 0 ${size} ${size}`}
+      role="img"
+      aria-label="UPI Payment QR Code"
+      style={{
+        background: '#ffffff',
+        padding: 10,
+        borderRadius: 12,
+        border: '1px solid var(--border-strong)',
+        boxShadow: 'var(--shadow-sm)',
+      }}
+    >
+      {cells.map((row, r) =>
+        row.map((filled, c) =>
+          filled ? <rect key={`${r}-${c}`} x={c} y={r} width="1" height="1" fill="#0f172a" /> : null
+        )
+      )}
+    </svg>
+  );
+}
 
 export default function CheckoutPage() {
   const { id } = useParams();
@@ -363,6 +113,17 @@ export default function CheckoutPage() {
   const [loading, setLoading] = useState(true);
   const [paying, setPaying] = useState(false);
   const [error, setError] = useState('');
+
+  const [paymentMethod, setPaymentMethod] = useState('upi_qr');
+  const [qrConfirmed, setQrConfirmed] = useState(false);
+  const [cardForm, setCardForm] = useState({
+    name: '',
+    number: '',
+    expiry: '',
+    cvv: '',
+  });
+  const [upiId, setUpiId] = useState('');
+  const [selectedBank, setSelectedBank] = useState('sbi');
 
   // Load website and actual backend template
   useEffect(() => {
@@ -403,7 +164,6 @@ export default function CheckoutPage() {
 
         setWebsite(site);
         setTier(selectedTier);
-
       } catch (err) {
         if (!cancelled) {
           setError(
@@ -425,20 +185,56 @@ export default function CheckoutPage() {
     };
   }, [id, templateId]);
 
-  // Process mock payment and publish website
+  // Process payment and publish website
   const handlePay = async (e) => {
     e.preventDefault();
 
     if (paying || !website || !tier) return;
 
     setError('');
+
+    if (paymentMethod === 'upi_qr' && !qrConfirmed) {
+      setError('Please scan the UPI QR code and check the confirmation box before proceeding.');
+      return;
+    }
+
+    if (paymentMethod === 'card') {
+      const digits = cardForm.number.replace(/\s+/g, '');
+      if (!cardForm.name.trim()) {
+        setError('Enter the cardholder name.');
+        return;
+      }
+      if (!/^\d{13,19}$/.test(digits)) {
+        setError('Enter a valid 13–19 digit card number.');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(cardForm.expiry.trim())) {
+        setError('Enter card expiry in MM/YY format.');
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardForm.cvv.trim())) {
+        setError('Enter a valid 3 or 4 digit CVV.');
+        return;
+      }
+    }
+
+    if (paymentMethod === 'upi_id' && !/^[\w.-]+@[\w.-]+$/.test(upiId.trim())) {
+      setError('Enter a valid UPI ID (e.g., name@okaxis).');
+      return;
+    }
+
+    if (paymentMethod === 'netbanking' && !selectedBank) {
+      setError('Please select your bank.');
+      return;
+    }
+
     setPaying(true);
 
     try {
       const result = await ordersApi.checkout({
         websiteId: website.id,
         templateId: tier.id,
-        paymentMethod: 'mock_sandbox',
+        paymentMethod,
       });
 
       const slug = result.slug || result.website?.slug;
@@ -470,13 +266,11 @@ export default function CheckoutPage() {
           companyName: website.companyName,
         },
       });
-
     } catch (err) {
       setError(
         err.message ||
           'Payment failed. Please check your dashboard before trying again.'
       );
-
     } finally {
       setPaying(false);
     }
@@ -540,13 +334,19 @@ export default function CheckoutPage() {
 
   const theme = getIndustryTheme(website.industry);
 
+  const paymentOptions = [
+    { id: 'upi_qr', label: 'UPI QR', icon: QrCode },
+    { id: 'card', label: 'Cards', icon: CreditCard },
+    { id: 'upi_id', label: 'UPI ID', icon: Smartphone },
+    { id: 'netbanking', label: 'Netbanking', icon: Building },
+  ];
+
   return (
     <div className="page-shell">
       <div
         className="container"
-        style={{ maxWidth: 960 }}
+        style={{ maxWidth: 980 }}
       >
-
         <Link
           to={`/websites/${id}/templates`}
           style={{
@@ -576,7 +376,6 @@ export default function CheckoutPage() {
           className="grid-2"
           style={{ alignItems: 'start' }}
         >
-
           {/* Order Summary */}
           <div className="card">
             <div className="card-body">
@@ -597,7 +396,6 @@ export default function CheckoutPage() {
                   fontSize: '0.94rem',
                 }}
               >
-
                 <div
                   style={{
                     display: 'flex',
@@ -685,29 +483,27 @@ export default function CheckoutPage() {
 
                 <div style={{ fontSize: '0.82rem' }}>
                   <strong>Test / Sandbox Mode:</strong>{' '}
-                  Simulated payment gateway. No real money
-                  is charged. Your unique public URL will
-                  be generated after successful checkout.
+                  Choose UPI QR, Card, UPI ID, or Netbanking.
+                  Your unique public URL will be generated
+                  after successful checkout.
                 </div>
               </div>
-
             </div>
           </div>
 
-          {/* Mock Payment Form */}
+          {/* Payment Options Form */}
           <form
             onSubmit={handlePay}
             className="card"
           >
             <div className="card-body">
-
               <h2
                 style={{
                   fontSize: '1.15rem',
                   margin: '0 0 16px',
                 }}
               >
-                Payment Method (Sandbox)
+                Select Payment Method
               </h2>
 
               {error && (
@@ -716,71 +512,235 @@ export default function CheckoutPage() {
                   role="alert"
                   style={{ marginBottom: 16 }}
                 >
-                  <AlertCircle size={18} />
+                  <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 2 }} />
                   <span>{error}</span>
                 </div>
               )}
 
               <div
                 style={{
-                  padding: '16px',
-                  borderRadius: 'var(--radius-sm)',
-                  border: '1.5px solid var(--primary)',
-                  background: 'var(--primary-soft)',
-                  color: 'var(--primary)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: 12,
-                  marginBottom: 20,
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
+                  gap: 8,
+                  marginBottom: 22,
                 }}
               >
-                <CreditCard size={24} />
+                {paymentOptions.map((m) => {
+                  const Icon = m.icon;
+                  const active = paymentMethod === m.id;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => {
+                        setPaymentMethod(m.id);
+                        setError('');
+                      }}
+                      style={{
+                        padding: '12px 6px',
+                        borderRadius: 'var(--radius-sm)',
+                        border: `1.5px solid ${active ? 'var(--primary)' : 'var(--border)'}`,
+                        background: active ? 'var(--primary-soft)' : '#fff',
+                        color: active ? 'var(--primary)' : 'var(--text-muted)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        alignItems: 'center',
+                        gap: 6,
+                        fontWeight: 600,
+                        fontSize: '0.8rem',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      <Icon size={18} />
+                      <span>{m.label}</span>
+                    </button>
+                  );
+                })}
+              </div>
 
-                <div>
-                  <strong>Mock Sandbox Payment</strong>
-
-                  <p
+              {/* 1. UPI QR */}
+              {paymentMethod === 'upi_qr' && (
+                <div
+                  style={{
+                    textAlign: 'center',
+                    padding: '18px 16px',
+                    background: 'var(--bg)',
+                    borderRadius: 'var(--radius-sm)',
+                    border: '1px solid var(--border)',
+                  }}
+                >
+                  <div style={{ fontSize: '0.88rem', fontWeight: 700, marginBottom: 12 }}>
+                    Scan with any UPI App to Pay ₹{tier.price.toLocaleString('en-IN')}/-
+                  </div>
+                  <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 12 }}>
+                    <UpiQrMatrix seedText={`upi://pay?pa=siteforge@upi&pn=SiteForge&am=${tier.price}&tn=${id}`} />
+                  </div>
+                  <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: 12 }}>
+                    Merchant UPI: <code>siteforge@upi</code>
+                  </div>
+                  <div
                     style={{
-                      margin: '4px 0 0',
-                      fontSize: '0.85rem',
-                      color: 'var(--text-muted)',
+                      display: 'flex',
+                      justifyContent: 'center',
+                      gap: 8,
+                      flexWrap: 'wrap',
+                      marginBottom: 14,
                     }}
                   >
-                    Simulated payment for project
-                    demonstration.
-                  </p>
+                    {['GPay', 'PhonePe', 'Paytm', 'BHIM'].map((app) => (
+                      <span key={app} className="badge badge-neutral">
+                        {app}
+                      </span>
+                    ))}
+                  </div>
+                  <label
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      fontSize: '0.85rem',
+                      fontWeight: 600,
+                      cursor: 'pointer',
+                      color: qrConfirmed ? 'var(--success)' : 'var(--text)',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={qrConfirmed}
+                      onChange={(e) => setQrConfirmed(e.target.checked)}
+                    />
+                    <CheckCircle2 size={16} />
+                    I have completed the UPI QR payment
+                  </label>
                 </div>
-              </div>
+              )}
 
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 12,
-                  fontSize: '0.9rem',
-                  color: 'var(--text-muted)',
-                }}
-              >
-                <div>
-                  <strong>Payment Mode:</strong> Test Mode
+              {/* 2. Cards */}
+              {paymentMethod === 'card' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div className="form-group">
+                    <label className="form-label">Cardholder Name</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      placeholder="Name on card"
+                      value={cardForm.name}
+                      onChange={(e) => setCardForm({ ...cardForm, name: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Card Number</label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={19}
+                      className="form-input"
+                      placeholder="1234 5678 9012 3456"
+                      value={cardForm.number}
+                      onChange={(e) => setCardForm({ ...cardForm, number: e.target.value })}
+                    />
+                  </div>
+                  <div className="grid-2">
+                    <div className="form-group">
+                      <label className="form-label">Expiry (MM/YY)</label>
+                      <input
+                        type="text"
+                        maxLength={5}
+                        className="form-input"
+                        placeholder="12/28"
+                        value={cardForm.expiry}
+                        onChange={(e) => setCardForm({ ...cardForm, expiry: e.target.value })}
+                      />
+                    </div>
+                    <div className="form-group">
+                      <label className="form-label">CVV</label>
+                      <input
+                        type="password"
+                        maxLength={4}
+                        className="form-input"
+                        placeholder="•••"
+                        value={cardForm.cvv}
+                        onChange={(e) => setCardForm({ ...cardForm, cvv: e.target.value })}
+                      />
+                    </div>
+                  </div>
                 </div>
+              )}
 
-                <div>
-                  <strong>Template:</strong> {tier.tierName}
+              {/* 3. UPI ID */}
+              {paymentMethod === 'upi_id' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+                  <div className="form-group">
+                    <label className="form-label">Enter Your UPI ID</label>
+                    <input
+                      type="text"
+                      className="form-input"
+                      value={upiId}
+                      onChange={(e) => setUpiId(e.target.value)}
+                      placeholder="yourname@okhdfcbank"
+                    />
+                    <span className="form-hint">
+                      A collect request for ₹{tier.price.toLocaleString('en-IN')}/- will be sent to your UPI app.
+                    </span>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {['@okaxis', '@ybl', '@paytm', '@okicici'].map((suffix) => (
+                      <button
+                        key={suffix}
+                        type="button"
+                        className="btn btn-secondary btn-sm"
+                        onClick={() => {
+                          const base = upiId.split('@')[0] || 'user';
+                          setUpiId(`${base}${suffix}`);
+                        }}
+                      >
+                        {suffix}
+                      </button>
+                    ))}
+                  </div>
                 </div>
+              )}
 
-                <div>
-                  <strong>Amount:</strong>{' '}
-                  ₹{tier.price.toLocaleString('en-IN')}
+              {/* 4. Netbanking */}
+              {paymentMethod === 'netbanking' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
+                  <div>
+                    <div className="form-label" style={{ marginBottom: 8 }}>
+                      Popular Banks
+                    </div>
+                    <div className="grid-2" style={{ gap: 8 }}>
+                      {BANKS.slice(0, 4).map((bank) => {
+                        const active = selectedBank === bank.id;
+                        return (
+                          <button
+                            key={bank.id}
+                            type="button"
+                            onClick={() => setSelectedBank(bank.id)}
+                            className={`btn btn-sm ${active ? 'btn-primary' : 'btn-secondary'}`}
+                            style={{ justifyContent: 'flex-start' }}
+                          >
+                            {bank.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                  <div className="form-group">
+                    <label className="form-label">Or Select Any Bank</label>
+                    <select
+                      className="form-select"
+                      value={selectedBank}
+                      onChange={(e) => setSelectedBank(e.target.value)}
+                    >
+                      {BANKS.map((bank) => (
+                        <option key={bank.id} value={bank.id}>
+                          {bank.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
                 </div>
-
-                <p style={{ margin: 0 }}>
-                  No bank account, card details or UPI
-                  credentials are required. Click below
-                  to simulate payment and publish your
-                  website.
-                </p>
-              </div>
+              )}
 
               <button
                 type="submit"
@@ -798,13 +758,11 @@ export default function CheckoutPage() {
                 )}
 
                 {paying
-                  ? 'Processing Sandbox Payment...'
-                  : `Simulate ₹${tier.price.toLocaleString('en-IN')}/- & Publish`}
+                  ? 'Processing Payment...'
+                  : `Pay ₹${tier.price.toLocaleString('en-IN')}/- & Publish`}
               </button>
-
             </div>
           </form>
-
         </div>
       </div>
     </div>
