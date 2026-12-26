@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" fill="none">
+  <defs>
+    <linearGradient id="cbg" x1="0" y1="0" x2="800" y2="560" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0F172A"/><stop offset="0.65" stop-color="#0F172A"/><stop offset="1" stop-color="#1E293B"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="560" fill="url(#cbg)"/>
+  <circle cx="509" cy="205.5" r="180" fill="#B38B36" fill-opacity="0.22"/>
+  <circle cx="291" cy="374.5" r="150" fill="#FFFFFF" fill-opacity="0.08"/>
+  <rect x="64" y="64" width="672" height="432" rx="20" stroke="#FFFFFF" stroke-opacity="0.18" stroke-width="2"/>
+  <rect x="108" y="128" width="240" height="18" rx="9" fill="#FFFFFF" fill-opacity="0.22"/>
+  <rect x="108" y="168" width="380" height="14" rx="7" fill="#FFFFFF" fill-opacity="0.14"/>
+  <rect x="108" y="232" width="584" height="190" rx="14" fill="#000000" fill-opacity="0.18" stroke="#B38B36" stroke-opacity="0.35"/>
+  <text x="108" y="102" fill="#FFFFFF" fill-opacity="0.72" font-family="system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="3">PRIMENEST · PROJECT 02</text>
+</svg>
