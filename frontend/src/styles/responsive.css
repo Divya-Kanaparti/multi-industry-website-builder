@@ -1,0 +1,373 @@
+/* ==========================================
+   SITEFORGE RESPONSIVE STYLES
+   ========================================== */
+
+
+/* Prevent intrinsic sizing overflow */
+
+.sf-platform,
+.sf-platform .page-shell,
+.sf-platform .container,
+.sf-platform .card,
+.sf-platform .card-body,
+.sf-platform .form-group {
+  min-width: 0;
+}
+
+.sf-platform .container,
+.sf-platform .card,
+.sf-platform .form-input,
+.sf-platform .form-select,
+.sf-platform .form-textarea {
+  max-width: 100%;
+}
+
+.sf-platform .grid-2 > *,
+.sf-platform .grid-3 > *,
+.sf-platform .grid-4 > *,
+.sf-platform .auth-wrapper > * {
+  min-width: 0;
+}
+
+
+/* Authentication layout */
+
+.auth-wrapper {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.auth-card {
+  width: 100%;
+  min-width: 0;
+  max-width: 440px;
+}
+
+.auth-card form,
+.auth-card .form-group,
+.auth-card input {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.auth-card .btn {
+  max-width: 100%;
+  white-space: normal;
+}
+
+.auth-card p,
+.auth-card .alert,
+.sf-platform .nav-user {
+  overflow-wrap: anywhere;
+}
+
+
+/* ==========================================
+   TABLET — 960px AND BELOW
+   ========================================== */
+
+@media (max-width: 960px) {
+
+  .sf-platform .container {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .sf-platform .grid-4,
+  .sf-platform .grid-3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sf-platform .navbar-inner {
+    min-width: 0;
+    gap: 12px;
+  }
+
+  .sf-platform .mobile-menu-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-height: 40px;
+    min-width: 40px;
+  }
+
+  .sf-platform .nav-links {
+    display: none;
+  }
+
+  .sf-platform .nav-links.open {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    width: 100%;
+    padding: 16px 18px;
+    gap: 12px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    box-shadow: var(--shadow-md);
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+  }
+
+  .sf-platform .nav-links.open .btn {
+    width: 100%;
+    white-space: normal;
+  }
+}
+
+
+/* ==========================================
+   MOBILE — 720px AND BELOW
+   ========================================== */
+
+@media (max-width: 720px) {
+
+  /* Layout */
+
+  .sf-platform .container {
+    width: 100%;
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sf-platform .page-shell {
+    padding: 24px 0 40px;
+  }
+
+  .sf-platform .grid-2,
+  .sf-platform .grid-3,
+  .sf-platform .grid-4 {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+
+  /* Navigation */
+
+  .sf-platform .navbar-inner {
+    gap: 10px;
+  }
+
+  .sf-platform .brand {
+    font-size: 1.05rem;
+    gap: 8px;
+  }
+
+  .sf-platform .brand-icon {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+  }
+
+
+  /* Cards */
+
+  .sf-platform .card-body {
+    padding: 18px;
+  }
+
+
+  /* Authentication */
+
+  .auth-wrapper {
+    min-height: calc(100dvh - 68px);
+    padding: 28px 16px;
+  }
+
+  .auth-card {
+    padding: 24px;
+  }
+
+  .auth-header h1 {
+    font-size: clamp(1.3rem, 5vw, 1.6rem);
+    overflow-wrap: anywhere;
+  }
+
+  .auth-header p {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+
+
+  /* Form inputs */
+
+  .sf-platform .form-input,
+  .sf-platform .form-select,
+  .sf-platform .form-textarea {
+    width: 100%;
+    min-width: 0;
+    font-size: 16px;
+  }
+
+  .sf-platform .form-input,
+  .sf-platform .form-select {
+    min-height: 44px;
+  }
+
+  .sf-platform .form-textarea {
+    resize: vertical;
+  }
+
+
+  /* Buttons */
+
+  .sf-platform .btn {
+    min-height: 40px;
+    max-width: 100%;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .sf-platform .btn-lg {
+    min-height: 46px;
+    padding: 12px 16px;
+  }
+
+  .sf-platform .btn svg {
+    flex-shrink: 0;
+  }
+
+
+  /* Form section tabs */
+
+  .sf-platform .tabs-bar {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    margin-bottom: 18px;
+  }
+
+  .sf-platform .tab-btn {
+    flex-shrink: 0;
+    padding: 10px 12px;
+    font-size: 0.82rem;
+  }
+
+
+  /* Template preview modal */
+
+  .sf-platform .modal-backdrop {
+    padding: 10px;
+  }
+
+  .sf-platform .modal-panel {
+    min-width: 0;
+    width: 100%;
+    max-width: 100%;
+    max-height: calc(100dvh - 20px);
+  }
+
+  .sf-platform .modal-header {
+    padding: 12px 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .sf-platform .modal-body {
+    min-width: 0;
+    min-height: 0;
+  }
+
+
+  /* Notifications */
+
+  .sf-platform .toast-container {
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    width: auto;
+    max-width: none;
+  }
+
+  .sf-platform .toast {
+    font-size: 0.85rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+
+/* ==========================================
+   SMALL MOBILE — 480px AND BELOW
+   ========================================== */
+
+@media (max-width: 480px) {
+
+  .sf-platform .container {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .sf-platform .page-shell {
+    padding: 20px 0 32px;
+  }
+
+  .auth-wrapper {
+    padding: 20px 12px;
+  }
+
+  .auth-card {
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .auth-header {
+    margin-bottom: 20px;
+  }
+
+  .sf-platform .card-body {
+    padding: 16px;
+  }
+
+  .sf-platform .brand {
+    gap: 6px;
+    font-size: 1rem;
+  }
+
+  .sf-platform .brand-icon {
+    width: 32px;
+    height: 32px;
+  }
+
+  .sf-platform .nav-links.open {
+    padding: 12px;
+  }
+
+  .sf-platform .btn {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .sf-platform .modal-header {
+    padding: 12px;
+  }
+}
+
+
+/* ==========================================
+   ACCESSIBILITY — REDUCED MOTION
+   ========================================== */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .sf-platform .animate-fade-up {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .sf-platform .btn {
+    transition: none;
+  }
+
+  .sf-platform .btn:hover {
+    transform: none;
+  }
+}

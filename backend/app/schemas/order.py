@@ -1,29 +1,3 @@
-# <<<<<<< UmaMahesh-Database
-# """Checkout request and response schemas."""
-
-# from datetime import datetime
-# from typing import Literal
-
-# from pydantic import BaseModel, ConfigDict, Field
-
-
-# class CheckoutRequest(BaseModel):
-#     website_id: int = Field(gt=0)
-#     template_id: int = Field(gt=0)
-#     payment_method: Literal["mock_sandbox"] = "mock_sandbox"
-
-
-# class CheckoutResponse(BaseModel):
-#     model_config = ConfigDict(from_attributes=True)
-
-#     order_id: int
-#     website_id: int
-#     template_id: int
-#     template_name: str
-#     amount: int
-#     payment_status: Literal["pending", "paid", "failed"]
-#     created_at: datetime
-# =======
 
 # from datetime import datetime
 # from decimal import Decimal
@@ -34,15 +8,17 @@
 # from app.schemas.theme import TemplateOut, IndustryThemeOut
 
 
-# # 1. Checkout request schema
+# # Checkout request schema
 # class CheckoutRequest(BaseModel):
+
 #     website_id: int = Field(gt=0)
 #     template_id: int = Field(gt=0)
 #     payment_method: str = "mock_sandbox"
 
 
-# # 2. Order payment response schema
+# # Order payment response schema
 # class OrderPaymentOut(BaseModel):
+
 #     id: int
 #     website_id: int
 #     template_id: int
@@ -53,21 +29,24 @@
 
 #     model_config = ConfigDict(from_attributes=True)
 
-# # 3. Checkout response schema
+
+# # Checkout response schema
 # class CheckoutResponse(BaseModel):
+
 #     order: OrderPaymentOut
 #     slug: str
 #     live_url: str
 #     website: BusinessProfileOut
 
 
-# # 4. Public website response schema
+# # Public website response schema
 # class PublicSiteResponse(BaseModel):
+
 #     published: bool
 #     website: BusinessProfileOut
 #     template: TemplateOut
 #     industry_theme: IndustryThemeOut
-# >>>>>>> main
+
 
 from datetime import datetime
 from decimal import Decimal
@@ -80,7 +59,6 @@ from app.schemas.theme import TemplateOut, IndustryThemeOut
 
 # Checkout request schema
 class CheckoutRequest(BaseModel):
-
     website_id: int = Field(gt=0)
     template_id: int = Field(gt=0)
     payment_method: str = "mock_sandbox"
@@ -88,7 +66,6 @@ class CheckoutRequest(BaseModel):
 
 # Order payment response schema
 class OrderPaymentOut(BaseModel):
-
     id: int
     website_id: int
     template_id: int
@@ -97,12 +74,17 @@ class OrderPaymentOut(BaseModel):
     transaction_ref: str | None = None
     created_at: datetime
 
+    # Payment history details
+    website_name: str | None = None
+    template_name: str | None = None
+    previous_template_name: str | None = None
+    transaction_type: str | None = None
+
     model_config = ConfigDict(from_attributes=True)
 
 
 # Checkout response schema
 class CheckoutResponse(BaseModel):
-
     order: OrderPaymentOut
     slug: str
     live_url: str
@@ -111,7 +93,6 @@ class CheckoutResponse(BaseModel):
 
 # Public website response schema
 class PublicSiteResponse(BaseModel):
-
     published: bool
     website: BusinessProfileOut
     template: TemplateOut

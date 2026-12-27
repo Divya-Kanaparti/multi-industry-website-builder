@@ -1,3 +1,4 @@
+
 // import {
 //   Routes,
 //   Route,
@@ -21,14 +22,25 @@
 // import ConfirmationPage from './pages/ConfirmationPage';
 // import PublicSitePage from './pages/PublicSitePage';
 
+// import { useTheme } from './context/ThemeContext';
+
+// import './styles/dark-mode.css';
+
 
 // export default function App() {
 //   const location = useLocation();
 
+//   const { theme } = useTheme();
+
 //   const isPublicSite = location.pathname.startsWith('/site/');
 
+
 //   return (
-//     <>
+//     <div
+//       className={isPublicSite ? undefined : 'sf-platform'}
+//       data-theme={isPublicSite ? undefined : theme}
+//     >
+
 //       {!isPublicSite && <Navbar />}
 
 //       <Routes>
@@ -137,7 +149,8 @@
 //       </Routes>
 
 //       {!isPublicSite && <Footer />}
-//     </>
+
+//     </div>
 //   );
 // }
 
@@ -163,6 +176,7 @@ import TemplatesPage from './pages/TemplatesPage';
 import CheckoutPage from './pages/CheckoutPage';
 import ConfirmationPage from './pages/ConfirmationPage';
 import PublicSitePage from './pages/PublicSitePage';
+import PaymentHistoryPage from './pages/PaymentHistoryPage';
 
 import { useTheme } from './context/ThemeContext';
 
@@ -174,20 +188,19 @@ export default function App() {
 
   const { theme } = useTheme();
 
-  const isPublicSite = location.pathname.startsWith('/site/');
-
+  const isPublicSite =
+    location.pathname.startsWith('/site/');
 
   return (
     <div
       className={isPublicSite ? undefined : 'sf-platform'}
       data-theme={isPublicSite ? undefined : theme}
     >
-
       {!isPublicSite && <Navbar />}
 
       <Routes>
 
-        {/* Public authentication routes */}
+        {/* Public routes */}
         <Route
           path="/"
           element={<LandingPage />}
@@ -209,12 +222,23 @@ export default function App() {
         />
 
 
-        {/* Protected dashboard */}
+        {/* Dashboard */}
         <Route
           path="/dashboard"
           element={
             <ProtectedRoute>
               <DashboardPage />
+            </ProtectedRoute>
+          }
+        />
+
+
+        {/* Payment history */}
+        <Route
+          path="/payment-history"
+          element={
+            <ProtectedRoute>
+              <PaymentHistoryPage />
             </ProtectedRoute>
           }
         />
@@ -253,7 +277,7 @@ export default function App() {
         />
 
 
-        {/* Payment checkout */}
+        {/* Checkout */}
         <Route
           path="/websites/:id/checkout"
           element={
@@ -264,7 +288,7 @@ export default function App() {
         />
 
 
-        {/* Payment confirmation */}
+        {/* Confirmation */}
         <Route
           path="/websites/:id/confirmation"
           element={
@@ -275,14 +299,14 @@ export default function App() {
         />
 
 
-        {/* Published public website */}
+        {/* Published website */}
         <Route
           path="/site/:slug"
           element={<PublicSitePage />}
         />
 
 
-        {/* Fallback route */}
+        {/* Fallback */}
         <Route
           path="*"
           element={<Navigate to="/" replace />}

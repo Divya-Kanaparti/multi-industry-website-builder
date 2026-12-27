@@ -34,22 +34,58 @@
 #     user: UserOut
 
 
+# # Forgot password request
+# class ForgotPasswordRequest(BaseModel):
+#     email: EmailStr
+
+
+# # Verify OTP request
+# class VerifyOTPRequest(BaseModel):
+#     email: EmailStr
+#     otp: str = Field(pattern=r"^[0-9]{6}$")
+
+
+# # Successful OTP verification response
+# class VerifyOTPResponse(BaseModel):
+#     message: str
+#     reset_token: str
+
+
+# # Reset password request
+# class ResetPasswordRequest(BaseModel):
+#     email: EmailStr
+#     reset_token: str = Field(min_length=32, max_length=256)
+#     new_password: str = Field(min_length=6, max_length=128)
+
+
+# # General message response
+# class MessageResponse(BaseModel):
+#     message: str
+
 from datetime import datetime
 
 from pydantic import BaseModel, EmailStr, Field, ConfigDict
 
 
-# User registration request
+# Regular user registration
 class UserRegister(BaseModel):
     name: str = Field(min_length=2, max_length=120)
     email: EmailStr
     password: str = Field(min_length=6)
 
 
-# User login request
+# Regular user login
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
+
+
+# Google authentication
+class GoogleLoginRequest(BaseModel):
+    credential: str = Field(min_length=1, max_length=8192)
+
+    # Only required when linking an existing password account
+    password: str | None = Field(default=None)
 
 
 # User response
@@ -74,13 +110,13 @@ class ForgotPasswordRequest(BaseModel):
     email: EmailStr
 
 
-# Verify OTP request
+# OTP verification request
 class VerifyOTPRequest(BaseModel):
     email: EmailStr
     otp: str = Field(pattern=r"^[0-9]{6}$")
 
 
-# Successful OTP verification response
+# OTP verification response
 class VerifyOTPResponse(BaseModel):
     message: str
     reset_token: str
