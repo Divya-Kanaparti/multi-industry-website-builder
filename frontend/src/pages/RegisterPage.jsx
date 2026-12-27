@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, UserPlus, Eye, EyeOff } from 'lucide-react';
@@ -59,11 +60,23 @@ export default function RegisterPage() {
       next.email = 'Enter a valid email address.';
     }
 
-    if (!form.password || form.password.length < 6) {
-      next.password = 'Password must be at least 6 characters.';
+    if (!form.password) {
+      next.password = 'Password is required.';
+    } else if (Array.from(form.password).length < 8) {
+      next.password = 'Password must be at least 8 characters.';
+    } else if (!/[A-Z]/.test(form.password)) {
+      next.password = 'Include at least one uppercase letter.';
+    } else if (!/[a-z]/.test(form.password)) {
+      next.password = 'Include at least one lowercase letter.';
+    } else if (!/[0-9]/.test(form.password)) {
+      next.password = 'Include at least one number.';
+    } else if (!/[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]/.test(form.password)) {
+      next.password = 'Include at least one special character, such as @, # or !.';
     }
 
-    if (form.confirmPassword !== form.password) {
+    if (!form.confirmPassword) {
+      next.confirmPassword = 'Please confirm your password.';
+    } else if (form.confirmPassword !== form.password) {
       next.confirmPassword = 'Passwords do not match.';
     }
 
@@ -239,7 +252,8 @@ export default function RegisterPage() {
                 className={`form-input ${
                   errors.password ? 'has-error' : ''
                 }`}
-                placeholder="Minimum 6 characters"
+                placeholder="Minimum 8 characters"
+                aria-describedby="reg-password-hint"
                 value={form.password}
                 onChange={(e) =>
                   setForm({
@@ -281,6 +295,20 @@ export default function RegisterPage() {
                 )}
               </button>
             </div>
+
+            <small
+              id="reg-password-hint"
+              style={{
+                display: 'block',
+                marginTop: 6,
+                color: 'var(--text-muted, #64748b)',
+                fontSize: '0.82rem',
+                lineHeight: 1.5,
+              }}
+            >
+              At least 8 characters, including uppercase, lowercase,
+              a number and a special character (e.g. @, #, !).
+            </small>
 
             {errors.password && (
               <span className="form-error">

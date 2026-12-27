@@ -50,7 +50,7 @@ function PasswordField({
           value={value}
           onChange={onChange}
           disabled={disabled}
-          minLength={6}
+          minLength={8}
           maxLength={128}
           required
           style={{ paddingRight: 48, width: '100%' }}
@@ -292,17 +292,33 @@ export default function ForgotPasswordPage() {
       return;
     }
 
-    if (password.length < 6) {
-      setError(
-        'Password must contain at least 6 characters.'
-      );
+    if (Array.from(password).length < 8) {
+      setError('Password must contain at least 8 characters.');
       return;
     }
 
     if (password.length > 128) {
-      setError(
-        'Password cannot exceed 128 characters.'
-      );
+      setError('Password cannot exceed 128 characters.');
+      return;
+    }
+
+    if (!/[A-Z]/.test(password)) {
+      setError('Include at least one uppercase letter.');
+      return;
+    }
+
+    if (!/[a-z]/.test(password)) {
+      setError('Include at least one lowercase letter.');
+      return;
+    }
+
+    if (!/[0-9]/.test(password)) {
+      setError('Include at least one number.');
+      return;
+    }
+
+    if (!/[\x21-\x2F\x3A-\x40\x5B-\x60\x7B-\x7E]/.test(password)) {
+      setError('Include at least one special character, such as @, # or !.');
       return;
     }
 
@@ -711,8 +727,8 @@ export default function ForgotPasswordPage() {
                 color: 'var(--text-muted)',
               }}
             >
-              Use at least 6 characters. A longer,
-              unique password is recommended.
+              Use 8–128 characters, including uppercase, lowercase,
+              a number and a special character (e.g. @, #, !).
             </p>
 
             <button
