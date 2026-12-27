@@ -4,13 +4,13 @@ SiteForge is a full-stack, no-code website builder that allows businesses to cre
 
 ## Live application
 
-| Resource | URL |
-| --- | --- |
-| Frontend (Vercel) | https://siteforge-two-lime.vercel.app |
-| Backend (Render) | https://siteforge-backend-72cm.onrender.com |
-| REST API documentation | https://siteforge-backend-72cm.onrender.com/docs |
-| GitHub repository | https://github.com/Divya-Kanaparti/multi-industry-website-builder |
-| Demo video | TODO: Add the final 2–3 minute walkthrough link |
+| Resource               | URL                                                                                                                                    |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
+| Frontend (Vercel)      | [https://siteforge-two-lime.vercel.app](https://siteforge-two-lime.vercel.app/)                                                        |
+| Backend (Render)       | [https://siteforge-backend-72cm.onrender.com](https://siteforge-backend-72cm.onrender.com/)                                            |
+| REST API documentation | [https://siteforge-backend-72cm.onrender.com/docs](https://siteforge-backend-72cm.onrender.com/docs)                                   |
+| GitHub repository      | [https://github.com/Divya-Kanaparti/multi-industry-website-builder](https://github.com/Divya-Kanaparti/multi-industry-website-builder) |
+| Demo video             | TODO: Add the final 2–3 minute walkthrough link                                                                                        |
 
 The production database is hosted on TiDB Cloud and is accessed through the backend, not directly by the browser. Checkout is a simulation; no real payment is collected.
 
@@ -24,7 +24,7 @@ The production database is hosted on TiDB Cloud and is accessed through the back
 - Industry-specific themes for Healthcare, IT & Software, Real Estate, and Restaurant & Hospitality.
 - Four fixed price-tiered templates with live previews.
 - Mock checkout, payment history and publication using a unique URL.
-- Public website rendering at `/site/:slug` and editing after publication.
+- Public website rendering at `/site/:slug` and editing after publication.
 - Responsive layout and light/dark theme support for the builder platform.
 
 ## Application workflow
@@ -39,35 +39,35 @@ The production database is hosted on TiDB Cloud and is accessed through the back
 
 ## Pricing and templates
 
-| Tier | Price | Features |
-| --- | ---: | --- |
-| Basic | INR 999 | Company information, branding, about, services and contact |
-| Standard | INR 1,999 | Basic features plus founder, statistics and map |
+| Tier         |     Price | Features                                                   |
+| :----------- | --------: | :--------------------------------------------------------- |
+| Basic        |   INR 999 | Company information, branding, about, services and contact |
+| Standard     | INR 1,999 | Basic features plus founder, statistics and map            |
 | Professional | INR 2,999 | Standard features plus portfolio, gallery and testimonials |
-| Premium | INR 3,999 | Professional features plus enhanced design and animations |
+| Premium      | INR 3,999 | Professional features plus enhanced design and animations  |
 
 The same template tiers adapt to the selected industry using reusable sections and theme settings.
 
 ## Technology stack
 
-| Layer | Technologies |
-| --- | --- |
-| Frontend | React, JavaScript, JSX, Vite, CSS |
-| Frontend libraries | React Router, Axios, Lucide React, Framer Motion |
-| State management | React Context and hooks |
-| Backend | Python, FastAPI, Uvicorn |
-| Validation and configuration | Pydantic, pydantic-settings |
-| Database | MySQL (local), TiDB Cloud (production) |
-| ORM and migrations | SQLAlchemy, PyMySQL, Alembic |
-| Authentication | JWT, Google Sign-In |
-| Password hashing | Argon2 |
-| Password recovery | Email OTP, Brevo HTTPS Email API |
-| Image hosting | Cloudinary |
-| Map preview | Google Maps embed |
-| Payments | Mock checkout |
-| Deployment | Vercel (frontend), Render (backend) |
-| API documentation | OpenAPI / Swagger UI |
-| Version control | Git and GitHub |
+| Layer                        | Technologies                                     |
+| :--------------------------- | :----------------------------------------------- |
+| Frontend                     | React, JavaScript, JSX, Vite, CSS                |
+| Frontend libraries           | React Router, Axios, Lucide React, Framer Motion |
+| State management             | React Context and hooks                          |
+| Backend                      | Python, FastAPI, Uvicorn                         |
+| Validation and configuration | Pydantic, pydantic-settings                      |
+| Database                     | MySQL (local), TiDB Cloud (production)           |
+| ORM and migrations           | SQLAlchemy, PyMySQL, Alembic                     |
+| Authentication               | JWT, Google Sign-In                              |
+| Password hashing             | Argon2                                           |
+| Password recovery            | Email OTP, Brevo HTTPS Email API                 |
+| Image hosting                | Cloudinary                                       |
+| Map preview                  | Google Maps embed                                |
+| Payments                     | Mock checkout                                    |
+| Deployment                   | Vercel (frontend), Render (backend)              |
+| API documentation            | OpenAPI / Swagger UI                             |
+| Version control              | Git and GitHub                                   |
 
 ## Architecture
 
@@ -81,6 +81,7 @@ Browser / React frontend (Vercel)
         v         v         v
    TiDB Cloud  Cloudinary  Brevo Email API
    (database) (images)     (password reset OTP)
+
 ```
 
 Google Sign-In provides an additional authentication option. The frontend sends authentication credentials to the backend for verification. The backend also validates business ownership, determines the checkout price from stored template information and handles publication.
@@ -118,19 +119,20 @@ multi-industry-website-builder/
     |-- package.json
     |-- vercel.json        # SPA routing configuration
     `-- vite.config.js
+
 ```
 
 ## Team contributions
 
-Development was organized into five individual branches and integrated into `main`.
+Development was organized into five individual branches and integrated into `main`.
 
-| Team member | Branch | Primary contribution |
-| --- | --- | --- |
-| Rajesh Cheruku | `rajesh_cheruku_frontend` | Platform frontend, dashboard, business forms, checkout UI |
-| Bharat Sai Venkat Dasari | `bharat-templates` | Four template tiers, dynamic industry themes and live previews |
-| Rajesh Giduthuri | `rajesh-backend` | FastAPI backend, authentication, CRUD APIs and upload integration |
-| Uma Mahesh | `UmaMahesh-Database` | Database schema, SQLAlchemy models, migrations and catalog seed scripts |
-| Divya Kanaparti | `divya` | Mock checkout, publishing, integration, cloud deployment and final authentication/UI/email fixes |
+| Team member              | Branch                    | Primary contribution                                                                             |
+| :----------------------- | :------------------------ | :----------------------------------------------------------------------------------------------- |
+| Rajesh Cheruku           | `rajesh_cheruku_frontend` | Platform frontend, dashboard, business forms, checkout UI                                        |
+| Bharat Sai Venkat Dasari | `bharat-templates`        | Four template tiers, dynamic industry themes and live previews                                   |
+| Rajesh Giduthuri         | `rajesh-backend`          | FastAPI backend, authentication, CRUD APIs and upload integration                                |
+| Uma Mahesh               | `UmaMahesh-Database`      | Database schema, SQLAlchemy models, migrations and catalog seed scripts                          |
+| Divya Kanaparti          | `divya`                   | Mock checkout, publishing, integration, cloud deployment and final authentication/UI/email fixes |
 
 The shared repository and branch history document individual and collaborative contributions.
 
@@ -152,6 +154,7 @@ The shared repository and branch history document individual and collaborative c
 git clone https://github.com/Divya-Kanaparti/multi-industry-website-builder.git
 cd multi-industry-website-builder
 git checkout main
+
 ```
 
 ### 2. Create the local MySQL database
@@ -161,6 +164,7 @@ Open MySQL Command Line Client using an authorized local MySQL account and execu
 ```sql
 CREATE DATABASE IF NOT EXISTS multi_industry_website_builder
 CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 ```
 
 ### 3. Configure and run the backend (Windows CMD)
@@ -171,9 +175,10 @@ python -m venv venv
 venv\Scripts\activate
 python -m pip install -r requirements.txt
 copy .env.example .env
+
 ```
 
-Edit `backend/.env` to configure the local database connection, JWT secret, media storage and optional external integrations. Use unique strong secrets; do not reuse the example placeholders.
+Edit `backend/.env` to configure the local database connection, JWT secret, media storage and optional external integrations. Use unique strong secrets; do not reuse the example placeholders.
 
 Apply database migrations and seed the template/theme catalogs:
 
@@ -181,13 +186,14 @@ Apply database migrations and seed the template/theme catalogs:
 alembic upgrade head
 python -m app.seeds.seed_all
 python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+
 ```
 
-Backend: http://127.0.0.1:8000
+Backend: [http://127.0.0.1:8000](http://127.0.0.1:8000/)
 
-Swagger UI: http://127.0.0.1:8000/docs
+Swagger UI: [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
 
-Catalog seeding creates reference data, not a confirmed review login. Register a dedicated test account if one does not already exist. On macOS/Linux, activate the environment with `source venv/bin/activate` and use `cp` instead of `copy`.
+Catalog seeding creates reference data, not a confirmed review login. Register a dedicated test account if one does not already exist. On macOS/Linux, activate the environment with `source venv/bin/activate` and use `cp` instead of `copy`.
 
 ### 4. Configure and run the frontend
 
@@ -198,14 +204,16 @@ cd frontend
 copy .env.example .env
 npm install
 npm run dev
+
 ```
 
-Set the frontend environment variables below before running Vite. Open http://localhost:5173.
+Set the frontend environment variables below before running Vite. Open [http://localhost:5173](http://localhost:5173/).
 
 Create a production build with:
 
 ```cmd
 npm run build
+
 ```
 
 ## Environment variables
@@ -254,6 +262,7 @@ OTP_MAX_ATTEMPTS=5
 OTP_RESEND_SECONDS=60
 OTP_MAX_REQUESTS_PER_HOUR=5
 RESET_TOKEN_EXPIRE_MINUTES=10
+
 ```
 
 Use URL encoding for special characters in the database username or password. Production uses the TiDB Cloud connection configuration and TLS.
@@ -263,28 +272,29 @@ Use URL encoding for special characters in the database username or password. Pr
 ```dotenv
 VITE_API_BASE_URL=http://127.0.0.1:8000
 VITE_GOOGLE_CLIENT_ID=your_google_client_id_here
+
 ```
 
-The API base URL does not include the `/api` suffix because the frontend API endpoints supply that prefix. Vite-prefixed variables are visible in the client build. Never put a private API key, database password, JWT secret or Cloudinary secret in a Vite variable.
+The API base URL does not include the `/api` suffix because the frontend API endpoints supply that prefix. Vite-prefixed variables are visible in the client build. Never put a private API key, database password, JWT secret or Cloudinary secret in a Vite variable.
 
 ## REST API overview
 
-| Method | Route | Purpose |
-| --- | --- | --- |
-| POST | /api/auth/register | Register an account |
-| POST | /api/auth/login | Authenticate and obtain a JWT |
-| GET | /api/auth/me | Retrieve current user |
-| GET | /api/themes/{industry} | Get industry theme and tier information |
-| POST | /api/website | Create business profile |
-| GET | /api/website/my | List owned websites |
-| PUT | /api/website/{id} | Update an owned website |
-| DELETE | /api/website/{id} | Delete an owned website, subject to backend rules |
-| POST | /api/upload | Upload an image |
-| POST | /api/orders/checkout | Complete simulated payment and publish |
-| GET | /api/orders/my | View order/payment history |
-| GET | /api/public/site/{slug} | Retrieve published website |
+| Method | Route                   | Purpose                                           |
+| :----- | :---------------------- | :------------------------------------------------ |
+| POST   | /api/auth/register      | Register an account                               |
+| POST   | /api/auth/login         | Authenticate and obtain a JWT                     |
+| GET    | /api/auth/me            | Retrieve current user                             |
+| GET    | /api/themes/{industry}  | Get industry theme and tier information           |
+| POST   | /api/website            | Create business profile                           |
+| GET    | /api/website/my         | List owned websites                               |
+| PUT    | /api/website/{id}       | Update an owned website                           |
+| DELETE | /api/website/{id}       | Delete an owned website, subject to backend rules |
+| POST   | /api/upload             | Upload an image                                   |
+| POST   | /api/orders/checkout    | Complete simulated payment and publish            |
+| GET    | /api/orders/my          | View order/payment history                        |
+| GET    | /api/public/site/{slug} | Retrieve published website                        |
 
-For the complete current API contract, including Google sign-in, password recovery and OTP verification, use [live Swagger UI](https://siteforge-backend-72cm.onrender.com/docs).
+For the complete current API contract, including Google sign-in, password recovery and OTP verification, use [live Swagger UI](https://siteforge-backend-72cm.onrender.com/docs).
 
 ## Database design
 
@@ -292,26 +302,29 @@ The relational schema stores users, business profiles, services, project portfol
 
 ## Deployment
 
-- **Vercel:** frontend root directory `frontend`, Vite build using `npm run build`, output directory `dist`. Set `VITE_API_BASE_URL` to the Render URL and configure the Google OAuth client ID.
-- **Render:** backend root directory `backend`, install with `pip install -r requirements.txt`, start with `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Configure the production database connection and backend-only secrets. Set `CLIENT_URL` to the Vercel origin.
-- **TiDB Cloud:** MySQL-compatible database, with the required TLS configuration and migrated schema/catalog data.
-- **Cloudinary:** hosted image assets.
-- **Brevo:** transactional email through HTTPS for password reset OTP delivery. Configure the verified sender and API key on Render.
-- **Google Cloud:** authorized JavaScript origins for the frontend OAuth web client.
+- **Vercel:** frontend root directory `frontend`, Vite build using `npm run build`, output directory `dist`. Set `VITE_API_BASE_URL` to the Render URL and configure the Google OAuth client ID.
+- **Render:** backend root directory `backend`, install with `pip install -r requirements.txt`, start with `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`. Configure the production database connection and backend-only secrets. Set `CLIENT_URL` to the Vercel origin.
+- **TiDB Cloud:** MySQL-compatible database, with the required TLS configuration and migrated schema/catalog data.
+- **Cloudinary:** hosted image assets.
+- **Brevo:** transactional email through HTTPS for password reset OTP delivery. Configure the verified sender and API key on Render.
+- **Google Cloud:** authorized JavaScript origins for the frontend OAuth web client.
 
-Changes merged into `main` are deployed through the GitHub-connected hosting workflow. Verify build status and test the live application after every deployment.
+Changes merged into `main` are deployed through the GitHub-connected hosting workflow. Verify build status and test the live application after every deployment.
+
+**Render cold-start note:** The free backend instance may spin down after inactivity. The first request can take about a minute or longer while it initializes. If the application cannot connect, wait and retry. The backend health endpoint is [https://siteforge-backend-72cm.onrender.com/api/health](https://siteforge-backend-72cm.onrender.com/api/health).
 
 ## Demo login and walkthrough
 
-Use a dedicated non-privileged account containing only fictional demonstration data.
+Use either dedicated demo account to explore the deployed platform. Both accounts have pre-created demonstration websites and were tested on the live application.
 
-| Field | Review account |
-| --- | --- |
-| Email | TODO: Add verified demo account email |
-| Password | TODO: Add dedicated demo password for evaluation |
-| Login URL | https://siteforge-two-lime.vercel.app/login |
+| Account | Email | Password |
+| :------ | :---- | :------- |
+| Demo User 1 | `user1@gmail.com` | `Demouser@1` |
+| Demo User 2 | `user2@gmail.com` | `Demouser@2` |
 
-Confirm the credentials on the live website before submission and leave the account active throughout the review period. Do not use a personal or administrative login. Do not include service credentials in the README. If the public repository is shared widely, provide the demo credentials to reviewers through the agreed submission channel.
+Login URL: [https://siteforge-two-lime.vercel.app/login](https://siteforge-two-lime.vercel.app/login)
+
+Keep these demo accounts active throughout the review period. They are intended only for evaluation using fictional business data and mock payments. Do not enter sensitive information, change the demo passwords or delete existing demo websites. No real payment is collected.
 
 Suggested 2–3 minute walkthrough:
 
