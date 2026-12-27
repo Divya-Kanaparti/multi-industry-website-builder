@@ -9,7 +9,7 @@ import { resolveThemeConfig } from '../themes/themeUtils';
 import {
   buildCheckoutRoute,
   buildPreviewRoute,
-} from '../routes/member3Routes';
+} from '../routes/templateRoutes';
 
 export default function TemplateGallery({ demoMode = false }) {
   const { websiteId = '101' } = useParams();

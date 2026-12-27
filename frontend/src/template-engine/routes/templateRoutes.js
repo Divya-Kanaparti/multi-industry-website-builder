@@ -1,6 +1,6 @@
 export function buildGalleryRoute(websiteId, { demo = false, industry = null } = {}) {
   const base = demo
-    ? `/member3-demo/gallery/${encodeURIComponent(websiteId)}`
+    ? `/template-demo/gallery/${encodeURIComponent(websiteId)}`
     : `/dashboard/templates/${encodeURIComponent(websiteId)}`;
   return industry ? `${base}?industry=${encodeURIComponent(industry)}` : base;
 }
@@ -11,7 +11,7 @@ export function buildPreviewRoute(
   { demo = false, industry = null, device = null } = {}
 ) {
   const base = demo
-    ? `/member3-demo/preview/${encodeURIComponent(websiteId)}/${encodeURIComponent(templateId)}`
+    ? `/template-demo/preview/${encodeURIComponent(websiteId)}/${encodeURIComponent(templateId)}`
     : `/dashboard/preview/${encodeURIComponent(websiteId)}/${encodeURIComponent(templateId)}`;
   const params = new URLSearchParams();
   if (industry) params.set('industry', industry);
@@ -26,7 +26,7 @@ export function buildCheckoutRoute(websiteId, templateId) {
 
 export function buildPublicSiteRoute(slug, { demo = false, template = null } = {}) {
   const base = demo
-    ? `/member3-demo/public/${encodeURIComponent(slug)}`
+    ? `/template-demo/public/${encodeURIComponent(slug)}`
     : `/site/${encodeURIComponent(slug)}`;
   return template ? `${base}?template=${encodeURIComponent(template)}` : base;
 }

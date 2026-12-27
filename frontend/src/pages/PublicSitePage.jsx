@@ -124,7 +124,7 @@ import { Lock, AlertCircle } from 'lucide-react';
 import { publicApi } from '../api/endpoints';
 
 import TemplateRenderer from
-  '../member3/templates/TemplateRenderer';
+  '../template-engine/templates/TemplateRenderer';
 
 
 export default function PublicSitePage() {

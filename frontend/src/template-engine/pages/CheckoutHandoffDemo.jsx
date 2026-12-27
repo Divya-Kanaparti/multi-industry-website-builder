@@ -71,7 +71,7 @@ export default function CheckoutHandoffDemo() {
           </button>
           <button
             type="button"
-            onClick={() => navigate('/member3-demo')}
+            onClick={() => navigate('/template-demo')}
             className="inline-flex items-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800"
           >
             <CreditCard className="h-4 w-4" aria-hidden="true" />

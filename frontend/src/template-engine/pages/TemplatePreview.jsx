@@ -11,7 +11,7 @@ import {
   buildCheckoutRoute,
   buildGalleryRoute,
   buildPreviewRoute,
-} from '../routes/member3Routes';
+} from '../routes/templateRoutes';
 
 export default function TemplatePreview({ demoMode = false }) {
   const { websiteId = '101', templateId = 'basic' } = useParams();

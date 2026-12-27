@@ -99,7 +99,7 @@
 import { X, ArrowRight } from 'lucide-react';
 
 import TemplateRenderer from
-  '../member3/templates/TemplateRenderer';
+  '../template-engine/templates/TemplateRenderer';
 
 import { getIndustryTheme } from '../data/industries';
 

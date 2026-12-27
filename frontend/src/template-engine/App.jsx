@@ -3,7 +3,7 @@ import React, { Suspense, lazy } from 'react';
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import WebsiteSkeleton from './components/templates/WebsiteSkeleton';
 
-const Member3Playground = lazy(() => import('./pages/Member3Playground'));
+const TemplatePlayground = lazy(() => import('./pages/TemplatePlayground'));
 const TemplateGallery = lazy(() => import('./pages/TemplateGallery'));
 const TemplatePreview = lazy(() => import('./pages/TemplatePreview'));
 const PublicWebsite = lazy(() => import('./pages/PublicWebsite'));
@@ -15,18 +15,18 @@ export default function App() {
       <Suspense fallback={<WebsiteSkeleton label="Loading page..." />}>
         <Routes>
           {IS_MOCK_MODE && <>
-          <Route path="/" element={<Navigate to="/member3-demo" replace />} />
-          <Route path="/member3-demo" element={<Member3Playground />} />
+          <Route path="/" element={<Navigate to="/template-demo" replace />} />
+          <Route path="/template-demo" element={<TemplatePlayground />} />
           <Route
-            path="/member3-demo/gallery/:websiteId"
+            path="/template-demo/gallery/:websiteId"
             element={<TemplateGallery demoMode />}
           />
           <Route
-            path="/member3-demo/preview/:websiteId/:templateId"
+            path="/template-demo/preview/:websiteId/:templateId"
             element={<TemplatePreview demoMode />}
           />
           <Route
-            path="/member3-demo/public/:slug"
+            path="/template-demo/public/:slug"
             element={<PublicWebsite demoMode />}
           />
 
@@ -44,7 +44,7 @@ export default function App() {
           <Route path="/site/:slug" element={<PublicWebsite />} />
 
           {/* Fallback */}
-          <Route path="*" element={IS_MOCK_MODE ? <Navigate to="/member3-demo" replace /> : <main className="p-8">Open a website link or sign in through the team dashboard.</main>} />
+          <Route path="*" element={IS_MOCK_MODE ? <Navigate to="/template-demo" replace /> : <main className="p-8">Open a website link or sign in through the team dashboard.</main>} />
         </Routes>
       </Suspense>
     </HashRouter>

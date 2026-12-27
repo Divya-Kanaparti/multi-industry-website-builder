@@ -10,7 +10,7 @@ import {
   buildGalleryRoute,
   buildPreviewRoute,
   buildPublicSiteRoute,
-} from '../routes/member3Routes';
+} from '../routes/templateRoutes';
 import DeviceSwitcher from '../components/templates/DeviceSwitcher';
 import WebsitePreviewFrame from '../components/templates/WebsitePreviewFrame';
 import TemplateRenderer from '../templates/TemplateRenderer';
@@ -19,7 +19,7 @@ import TemplateRenderer from '../templates/TemplateRenderer';
  * Development-only playground for testing all 16 Industry × Template combinations
  * across Desktop, Tablet, and Mobile without requiring FastAPI or MySQL.
  */
-export default function Member3Playground() {
+export default function TemplatePlayground() {
   const [industry, setIndustry] = useState('hospital');
   const [templateKey, setTemplateKey] = useState('basic');
   const [device, setDevice] = useState('desktop');

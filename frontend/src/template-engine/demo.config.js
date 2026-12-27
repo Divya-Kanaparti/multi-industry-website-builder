@@ -2,9 +2,9 @@
 import react from '@vitejs/plugin-react';
 export default {
   plugins: [react()],
-  server: { open: '/member3.html' },
+  server: { open: '/template-demo.html' },
   build: {
     write: false,
-    rollupOptions: { input: ['member3.html', 'src/member3/index.jsx'] }
+    rollupOptions: { input: ['template-demo.html', 'src/template-engine/index.jsx'] }
   }
 };

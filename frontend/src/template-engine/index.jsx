@@ -5,7 +5,7 @@ import Website from './pages/PublicWebsite';
 import './module.css';
 
 function scoped(Page) {
-  return function Member3Page(props) {
+  return function TemplatePage(props) {
     return <div className="m3-site"><Page {...props} /></div>;
   };
 }

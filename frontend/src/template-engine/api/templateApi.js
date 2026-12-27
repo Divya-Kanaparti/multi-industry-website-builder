@@ -6,7 +6,7 @@ import { MOCK_THEMES } from '../data/mockThemes';
 import { normalizeIndustryKey } from '../themes/industryThemes';
 import { normalizeTemplateKey } from '../themes/templateFeatures';
 
-export const IS_MOCK_MODE = import.meta.env.DEV && import.meta.env.MODE === 'member3';
+export const IS_MOCK_MODE = import.meta.env.DEV && import.meta.env.MODE === 'template-engine';
 
 const RAW_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\/+$/, '');
 const API_BASE_URL = RAW_BASE_URL.endsWith('/api')
